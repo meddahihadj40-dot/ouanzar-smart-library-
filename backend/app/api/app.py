@@ -18,10 +18,15 @@ def setup_logging() -> None:
     root = logging.getLogger("slr1")
     if not root.handlers:
         root.setLevel(logging.INFO)
-        (config.data_dir() / "logs").mkdir(exist_ok=True)
-        h = RotatingFileHandler(config.data_dir() / "logs" / "slr1.log", maxBytes=1_000_000, backupCount=5, encoding="utf-8")
-        h.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(name)s %(message)s"))
-        root.addHandler(h)
+        try:
+            (config.data_dir() / "logs").mkdir(exist_ok=True)
+            h = RotatingFileHandler(config.data_dir() / "logs" / "slr1.log", maxBytes=1_000_000, backupCount=5, encoding="utf-8")
+            h.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(name)s %(message)s"))
+            root.addHandler(h)
+        except OSError:
+            h = logging.StreamHandler()
+            h.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(name)s %(message)s"))
+            root.addHandler(h)
 
 
 @asynccontextmanager

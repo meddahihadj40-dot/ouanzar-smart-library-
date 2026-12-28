@@ -36,7 +36,9 @@ def env_int(name: str, default: int) -> int:
 
 
 def data_dir() -> Path:
-    d = Path(env("SLR1_DATA_DIR") or ROOT / "data")
+    # On Vercel/serverless the filesystem is read-only except /tmp
+    default = "/tmp/slr1-data" if os.getenv("VERCEL") else str(ROOT / "data")
+    d = Path(env("SLR1_DATA_DIR") or default)
     d.mkdir(parents=True, exist_ok=True)
     return d
 
@@ -46,14 +48,19 @@ def database_url() -> str:
 
 
 def secret_key() -> bytes:
-    """SLR1_SECRET_KEY, or a random key generated once in data/ (never shipped)."""
-    if env("SLR1_SECRET_KEY"):
-        return env("SLR1_SECRET_KEY").encode()
-    f = data_dir() / "secret.key"
-    if not f.exists():
-        f.write_text(secrets.token_hex(32))
-        try:
-            f.chmod(0o600)
-        except OSError:
-            pass
-    return f.read_text().strip().encode()
+    """SLR1_SECRET_KEY / SECRET_KEY, or a random key generated once in data/ (never shipped)."""
+    key = env("SLR1_SECRET_KEY") or env("SECRET_KEY")
+    if key:
+        return key.encode()
+    try:
+        f = data_dir() / "secret.key"
+        if not f.exists():
+            f.write_text(secrets.token_hex(32))
+            try:
+                f.chmod(0o600)
+            except OSError:
+                pass
+        return f.read_text().strip().encode()
+    except OSError:
+        # Read-only FS (e.g. Vercel) - fall back to ephemeral key (set SECRET_KEY in prod)
+        return secrets.token_hex(32).encode()
