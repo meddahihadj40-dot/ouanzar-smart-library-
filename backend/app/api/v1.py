@@ -55,15 +55,55 @@ def info():
     return library_info()
 
 
+@router.get("/api/library/stats")
+def public_stats():
+    from sqlalchemy import func
+    from ..db import Book, Heritage, Section, Activity, Announcement
+    with SessionLocal() as db:
+        return {
+            "books": db.scalar(select(func.count()).select_from(Book)),
+            "sections": db.scalar(select(func.count()).select_from(Section)),
+            "heritage": db.scalar(select(func.count()).select_from(Heritage)),
+            "activities": db.scalar(select(func.count()).select_from(Activity)),
+            "announcements": db.scalar(select(func.count()).select_from(Announcement)),
+            "languages": [r[0] for r in db.execute(select(Book.language).distinct()).all() if r[0]],
+        }
+
+
 @router.get("/api/library/sections")
 def sections():
     return {"items": catalog.sections()}
 
 
+@router.get("/api/books/{book_id}/cover")
+def book_cover(book_id: int):
+    from fastapi.responses import FileResponse
+    from .. import config
+    custom = config.data_dir() / "covers" / f"{book_id}.jpg"
+    if custom.is_file():
+        return FileResponse(custom, media_type="image/jpeg")
+    with SessionLocal() as db:
+        b = db.get(Book, book_id)
+        code = (b.section.code if b and b.section else "") or "GEN"
+    themed = config.ROOT / "web" / "covers" / f"{code}.jpg"
+    if not themed.is_file():
+        themed = config.ROOT / "web" / "covers" / "GEN.jpg"
+    return FileResponse(themed, media_type="image/jpeg")
+
+
 @router.get("/api/books/search", dependencies=[Depends(limit("search", 120))])
-def search(q: str = Query(default="", max_length=200), limit: int = Query(default=20, ge=1, le=100)):
-    items = catalog.search(q, limit)
-    return {"count": len(items), "items": items}
+def search(q: str = Query(default="", max_length=200), limit: int = Query(default=20, ge=1, le=100),
+           section: Optional[str] = Query(default=None, max_length=30),
+           language: Optional[str] = Query(default=None, max_length=40),
+           audience: Optional[str] = Query(default=None, max_length=20)):
+    items = catalog.search(q, max(limit, 500), audience)
+    if section:
+        s = section.strip().lower()
+        items = [b for b in items if (b.get("section_code") or "").lower() == s]
+    if language:
+        l = language.strip().lower()
+        items = [b for b in items if (b.get("language") or "").lower() == l]
+    return {"count": len(items[:limit]), "items": items[:limit]}
 
 
 @router.post("/api/books")

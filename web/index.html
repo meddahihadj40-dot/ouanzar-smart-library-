@@ -487,6 +487,11 @@
         <label for="bookSearch">بحث عن كتاب / Search books</label>
         <input id="bookSearch" placeholder="العنوان أو المؤلف أو الموضوع / Title, author, subject">
         <div class="library-actions">
+          <select id="filterSection" aria-label="Section"><option value="">كل الأقسام / All sections</option></select>
+          <select id="filterLang" aria-label="Language"><option value="">كل اللغات / All languages</option><option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option></select>
+          <select id="filterAudience" aria-label="Audience"><option value="">كل الأعمار / All ages</option><option value="6-8">6-8</option><option value="9-11">9-11</option><option value="12-15">12-15</option><option value="adult">Adulte</option></select>
+        </div>
+        <div class="library-actions">
           <button id="searchBookBtn">بحث / Search</button>
           <button id="showSectionsBtn" class="secondary">الأقسام / Sections</button>
         </div>
@@ -804,7 +809,8 @@
 
     function renderBooks(books) {
       if (!books.length) { elements.catalogResults.innerHTML = '<p>Aucun livre trouvé / لا توجد نتائج.</p>'; return; }
-      elements.catalogResults.innerHTML = books.map(book => `<div class="book-row"><strong>${escapeHtml(book.title || '')}</strong><small>${escapeHtml(book.author || 'Auteur inconnu')} · ${escapeHtml(book.section_name || book.section_code || 'Section non définie')} · ${escapeHtml(book.availability || '')}</small><small>ISBN: ${escapeHtml(book.isbn || '—')} · ID: ${escapeHtml(String(book.id))}</small></div>`).join('');
+      const base = state.apiBaseUrl.replace(/\/$/, '');
+      elements.catalogResults.innerHTML = books.map(book => `<div class="book-row" style="display:flex;gap:.7rem;align-items:center"><img src="${base}/api/books/${encodeURIComponent(book.id)}/cover" alt="" loading="lazy" style="width:48px;height:68px;object-fit:cover;border-radius:4px;flex:0 0 auto"><div><strong>${escapeHtml(book.title || '')}</strong><small>${escapeHtml(book.author || 'Auteur inconnu')} · ${escapeHtml(book.section_name || book.section_code || 'Section non définie')} · ${escapeHtml(book.availability || '')}</small><small>ISBN: ${escapeHtml(book.isbn || '—')} · ID: ${escapeHtml(String(book.id))}</small></div></div>`).join('');
     }
     function escapeHtml(value) { return String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
 
@@ -1145,10 +1151,21 @@
     elements.apiBaseUrl.value = state.apiBaseUrl;
     elements.apiBaseUrl.addEventListener('change', () => { state.apiBaseUrl = elements.apiBaseUrl.value.trim() || 'http://127.0.0.1:8000'; localStorage.setItem('slr1_api_base', state.apiBaseUrl); });
     elements.searchBookBtn.addEventListener('click', async () => {
-      try { state.apiBaseUrl = elements.apiBaseUrl.value.trim() || 'http://127.0.0.1:8000'; localStorage.setItem('slr1_api_base',state.apiBaseUrl); const data = await libraryFetch(`/api/books/search?q=${encodeURIComponent(elements.bookSearch.value.trim())}`); renderBooks(data.items || []); }
-      catch(e) { elements.catalogResults.textContent = `تعذر الاتصال بخادم المكتبة: ${e.message}`; }
+      try {
+        state.apiBaseUrl = elements.apiBaseUrl.value.trim() || 'http://127.0.0.1:8000'; localStorage.setItem('slr1_api_base',state.apiBaseUrl);
+        const params = new URLSearchParams({ q: elements.bookSearch.value.trim(), limit: '100' });
+        const sec = document.getElementById('filterSection')?.value, lang = document.getElementById('filterLang')?.value, aud = document.getElementById('filterAudience')?.value;
+        if (sec) params.set('section', sec);
+        if (lang) params.set('language', lang);
+        if (aud) params.set('audience', aud);
+        const data = await libraryFetch(`/api/books/search?${params}`);
+        renderBooks(data.items || []);
+      }
+      catch(e) { elements.catalogResults.textContent = `Erreur de recherche / Search error: ${e.message}`; }
     });
     elements.bookSearch.addEventListener('keydown', e => { if(e.key === 'Enter') elements.searchBookBtn.click(); });
+    ['filterSection','filterLang','filterAudience'].forEach(id => document.getElementById(id)?.addEventListener('change', () => elements.searchBookBtn.click()));
+    (async () => { try { const d = await libraryFetch('/api/library/sections'); const sel = document.getElementById('filterSection'); if (sel) sel.innerHTML += (d.items || []).map(x => `<option value="${escapeHtml(x.code)}">${escapeHtml(x.code)} · ${escapeHtml(x.name)}</option>`).join(''); } catch (e) {} })();
     elements.testApiBtn.addEventListener('click', async () => { try { const d=await libraryFetch('/health'); elements.apiStatus.textContent=`متصل / Connected · ${d.service} · ${d.version}`; elements.apiStatus.style.color='#86efac'; } catch(e) { elements.apiStatus.textContent=`غير متصل / Offline: ${e.message}`; elements.apiStatus.style.color='#fca5a5'; } });
     elements.libraryInfoBtn.addEventListener('click', async () => { try { const d=await libraryFetch('/api/library/info'); elements.catalogResults.innerHTML=`<div class="book-row"><strong>${escapeHtml(d.name || 'Library')}</strong><small>${escapeHtml(d.address || '')}</small><small>${escapeHtml(d.opening_hours || '')}</small><small>${escapeHtml(d.services || '')}</small></div>`; } catch(e) { elements.catalogResults.textContent=`Library API error: ${e.message}`; } });
     elements.showSectionsBtn.addEventListener('click', async () => { try { const d=await libraryFetch('/api/library/sections'); elements.catalogResults.innerHTML=(d.items||[]).map(x=>`<div class="book-row"><strong>${escapeHtml(x.name)}</strong><small>${escapeHtml(x.code)} · ${escapeHtml(x.location || '')}</small></div>`).join('') || 'Aucune section'; } catch(e) { elements.catalogResults.textContent=`Library API error: ${e.message}`; } });

@@ -130,14 +130,41 @@
       h('div', { class: 'stat' }, h('b', {}, '🔖'), h('span', {}, 'Réserver un livre')),
       h('div', { class: 'stat' }, h('b', {}, '📶'), h('span', {}, 'Mode hors-ligne'))
     );
+    const statsBox = h('div', { class: 'stat-grid', id: 'slr1Stats' });
+    (async () => { try {
+      const s = await api('/api/library/stats');
+      statsBox.replaceChildren(
+        h('div', { class: 'stat' }, h('b', {}, s.books ?? '—'), h('span', {}, 'Livres / الكتب')),
+        h('div', { class: 'stat' }, h('b', {}, s.heritage ?? '—'), h('span', {}, 'Fiches patrimoine / التراث')),
+        h('div', { class: 'stat' }, h('b', {}, s.sections ?? '—'), h('span', {}, 'Rayons / الأقسام')),
+        h('div', { class: 'stat' }, h('b', {}, s.activities ?? '—'), h('span', {}, 'Activités / الأنشطة'))
+      );
+    } catch (e) {} })();
+    const offlineList = h('div', { class: 'catalog-results', id: 'slr1OfflineList' });
+    function showOffline() {
+      let d = null;
+      try { d = JSON.parse(localStorage.getItem('slr1_offline_data') || 'null'); } catch (e) {}
+      if (!d) { setMsg('Aucun cache : appuyez d’abord sur « Mettre en cache ».'); return; }
+      const books = d.books || [], her = d.heritage || [];
+      setMsg(`Hors-ligne · ${books.length} livres, ${her.length} fiches patrimoine (sauvegardé le ${(d.saved || '').slice(0, 10)})`);
+      offlineList.replaceChildren(
+        ...books.map(b => h('div', { class: 'book-row', dir: 'auto' },
+          h('strong', {}, b.title), h('small', {}, `${b.author || ''} · ${b.shelf_code || ''}`))),
+        ...her.map(x => h('div', { class: 'book-row', dir: 'auto' },
+          h('strong', {}, '🏛 ' + (window.slr1Lang === 'ar' ? (x.title_ar || x.title_fr) : (x.title_fr || x.title_ar))))
+        )
+      );
+    }
     offlineBox.append(
       h('button', { type: 'button', onclick: cacheOffline }, '💾 Mettre le catalogue en cache'),
+      h('button', { type: 'button', class: 'secondary', onclick: showOffline }, '📖 Voir hors-ligne'),
       h('button', { type: 'button', class: 'secondary', onclick: showQr }, '🪪 Ma carte lecteur (QR)')
     );
     const card = (title, ...nodes) => h('div', { class: 'library-card' }, h('h3', {}, title), ...nodes);
-    root.append(msg, card('★ Mes favoris & réservations', favBox),
+    root.append(msg, card('📊 La bibliothèque en chiffres', statsBox),
+      card('★ Mes favoris & réservations', favBox),
       card('📚 Sélections · Livre du mois · Patrimoine', pickBox),
-      card('📶 Hors-ligne & carte lecteur', offlineBox, qrBox, note));
+      card('📶 Hors-ligne & carte lecteur', offlineBox, offlineList, qrBox, note));
     renderFavs(); loadPicks();
   }
 
@@ -158,7 +185,31 @@
     });
   };
 
-  const start = () => { build(); };
+  async function openSharedFiche() {
+    const m = location.hash.match(/fiche=(\d+)/);
+    if (!m) return;
+    const id = m[1];
+    try {
+      const d = await api('/api/v2/heritage');
+      const x = (d.items || []).find(i => String(i.id) === id);
+      if (!x) return;
+      document.querySelector('[data-tab="enrich"]')?.click();
+      const box = document.getElementById('tab-enrich');
+      if (!box) return;
+      const ar = window.slr1Lang?.get?.() === 'ar';
+      const title = ar ? (x.title_ar || x.title_fr) : (x.title_fr || x.title_ar);
+      const text = ar ? (x.text_ar || x.text_fr) : (x.text_fr || x.text_ar);
+      const panel = h('div', { class: 'library-card', style: 'margin-bottom:1rem' },
+        h('h3', { dir: 'auto' }, title),
+        x.image ? h('img', { src: location.origin + '/api/v2/heritage/' + x.id + '/image', alt: '', style: 'max-width:240px;border-radius:8px;display:block;margin:.6rem 0' }) : null,
+        h('p', { dir: 'auto', style: 'white-space:pre-line' }, text),
+        x.credit ? h('small', {}, x.credit) : null);
+      box.prepend(panel);
+      box.scrollIntoView({ behavior: 'smooth' });
+    } catch (e) {}
+  }
+
+  const start = () => { build(); openSharedFiche(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else setTimeout(start, 300);
   window.slr1Enrich = { build, cacheOffline };

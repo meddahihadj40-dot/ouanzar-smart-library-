@@ -332,6 +332,11 @@ ${holo(662, 330, 138, 160, '<circle cx="50" cy="40" r="38"/><path d="M50 16V40L6
       ...items.map(x => button((x.image ? '🖼️ ' : '📜 ') + pick_(x, 'title'), () => {
         show(h('h3', { dir: 'auto' }, pick_(x, 'title')), x.image ? h('img', { class: 'k-portrait', src: base() + `/api/v2/heritage/${x.id}/image`, alt: '' }) : null,
           button('🔊 ' + window.slr1About[lang].listen, () => { touch(); readAloud(pick_(x, 'text').split('\n')); }, 'k-listen'),
+          button('🔗 Partager', () => {
+            const url = location.origin + location.pathname + '#fiche=' + x.id;
+            if (navigator.share) navigator.share({ title: pick_(x, 'title'), url }).catch(() => {});
+            else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => { say.textContent = 'Lien copié'; }).catch(() => {});
+          }, 'k-listen'),
           h('p', { dir: 'auto', style: 'white-space:pre-line' }, pick_(x, 'text')), x.credit ? h('small', { dir: 'auto' }, x.credit) : null);
       }, 'k-entry')));
     speak(t('treasures'));
