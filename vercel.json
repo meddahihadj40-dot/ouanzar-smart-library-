@@ -1,22 +1,12 @@
-{
-  "framework": "none",
-  "build": {
-    "command": "pip install -r requirements.txt && pip install psycopg[pool]",
-    "function": "backend"
-  },
-  "routes": [
-    { "src": "/api/(.*)", "dest": "backend/app/main.py" },
-    { "src": "/(.*)", "dest": "web/index.html" }
+﻿{
+  "version": 2,
+  "builds": [
+    { "src": "api/index.py", "use": "@vercel/python" },
+    { "src": "web/**", "use": "@vercel/static" }
   ],
-  "functions": {
-    "backend/app/*.py": {
-      "runtime": "python3.11"
-    }
-  },
-  "env": {
-    "DATABASE_URL": "postgresql://neondb_owner:npg_zE8ZKfYRAcP1@ep-still-night-bngkrc4u-pooler.c-10.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require",
-    "GEMINI_API_KEY": "@env/GEMINI_API_KEY",
-    "SECRET_KEY": "@env/SECRET_KEY",
-    "CORS_ORIGINS": "https://$(VERCEL_URL)"
-  }
+  "routes": [
+    { "src": "/api/(.*)", "dest": "api/index.py" },
+    { "src": "/(.*)", "dest": "/web/" },
+    { "src": "/", "dest": "/web/index.html" }
+  ]
 }
