@@ -172,6 +172,9 @@ class HeritageIn(BaseModel):
 
 
 def _picture(item_id: int):
+    bundled = config.ROOT / "web" / "heritage" / f"{item_id}.jpg"
+    if bundled.is_file():
+        return bundled
     return config.data_dir() / "heritage" / f"{item_id}.jpg"
 
 
