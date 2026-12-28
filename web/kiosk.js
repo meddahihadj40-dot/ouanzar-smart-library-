@@ -1,0 +1,584 @@
+'use strict';
+// Robot screen: full-screen face and touch interface. Movement shown here is SIMULATED.
+(() => {
+  // Opening index.html by double-click cannot work (the server refuses 'null' origins): say so.
+  if (location.protocol === 'file:') {
+    const d = document.createElement('div');
+    d.className = 'file-warning';
+    d.innerHTML = 'صفحة مفتوحة من ملف · Page ouverte comme fichier. Lancez start_windows.bat puis ouvrez <a href="http://127.0.0.1:8000">http://127.0.0.1:8000</a>';
+    document.body.prepend(d);
+    return;
+  }
+  const { $, h, api, base } = window.slr1;
+  const L = {
+    ar: { treasures: 'كنوز سعيدة', missing: 'لم أجد كتابي', wtitle: 'عنوان الكتاب', wauthor: 'المؤلف (اختياري)', send: 'إرسال', noted: 'شكراً، سجلنا طلبك', enrol: 'سجّلني', places: 'أماكن متبقية', full: 'اكتمل العدد', yname: 'الاسم واللقب', contact: 'رقم الهاتف أو بطاقة القارئ', enrolled: 'تم تسجيلك', already: 'أنت مسجل من قبل، أو اكتمل العدد', need: 'املأ الخانتين من فضلك', privacy: 'يطلع أمين المكتبة وحده على الاسم والرقم. للأطفال: رقم الولي.', unknown: 'هذا الرمز غير موجود في الفهرس', similar: 'كتب قريبة', scanned: 'الكتاب الممسوح', scanhint: 'يمكنك أيضاً مسح رمز الكتاب بالقارئ', am: 'صباح الخير!', pm: 'مساء الخير!', settings: 'الإعدادات', big: 'خط كبير', contrast: 'تباين عالٍ', diagb: 'تشخيص (للتقني)', why: 'ما المشكلة؟', not_found: 'كتاب غير موجود', wrong_shelf: 'رف خاطئ', not_understood: 'سؤال غير مفهوم', walk: 'مشياً، حوالي', sec: 'ثانية', cutvoice: 'انقطعت المحادثة الصوتية، اضغط «تكلّم» من جديد', tour: 'جولة تعريفية', novoice: 'لا يوجد صوت عربي مثبت في هذا الحاسوب', write: 'اكتب', local: 'بدون إنترنت', typeit: 'أنا الآن بدون إنترنت، اكتب سؤالك', offmode: 'وضع بدون إنترنت: اكتب سؤالك، البحث يتم في خادم المكتبة', hello: 'مرحباً بكم في مكتبة المطالعة العمومية وانزار عبد الكريم بسعيدة. كيف أساعدك؟', talk: 'تكلّم', book: 'ابحث عن كتاب', guide: 'دلّني', quiz: 'مسابقة', help: 'أمين المكتبة', stop: 'توقف طارئ', release: 'إلغاء التوقف', type: 'اكتب عنوان الكتاب أو موضوعه', go: 'بحث', where: 'إلى أي قسم؟', confirm: 'هل تريد طلب أمين المكتبة؟', yes: 'نعم', no: 'لا', moving: 'أنا في الطريق (محاكاة)', arrived: 'وصلنا! (محاكاة)', stopped: 'توقف طارئ مفعّل', offline: 'الخادم غير متصل', wait: 'لحظة…', acc: 'مسار بدون درج', sim: 'محاكاة', on: 'الميكروفون/الكاميرا تعمل', off: 'الميكروفون متوقف', again: 'سؤال آخر', hearing: 'تكلّم الآن، أنا أسمعك', silent: 'لا أسمع أي صوت: تحقق من الميكروفون في إعدادات Windows', news: 'الأنشطة', none: 'لا توجد إعلانات حالياً', rate: 'هل أعجبتك الخدمة؟', thanks: 'شكراً لك!', sound: 'هذا اختبار الصوت', info: 'معلومات', hours: 'أوقات العمل', address: 'العنوان', phone: 'الهاتف', services: 'الخدمات', ask: 'اسأل سؤالاً', listen: 'أنا أستمع…', unheard: 'لم أسمع جيداً، أعد المحاولة أو اكتب سؤالك', online: 'التعرف على الصوت يتم عبر المتصفح ويحتاج إلى الإنترنت', pick: 'كتاب يناسبك', who: 'لمن الكتاب؟', ages: ['٦ – ٨ سنوات', '٩ – ١١ سنة', '١٢ – ١٥ سنة', 'للكبار'], theme: 'ماذا تحب أن تقرأ؟', none_book: 'لا يوجد كتاب مطابق حالياً، اسأل أمين المكتبة', take: 'خذه على هاتفك', scan: 'امسح الرمز بكاميرا هاتفك', here: 'أنت هنا — اتبع الخط الأخضر', demo: 'هذا مخطط تجريبي، لم يُدخل مخطط المكتبة بعد' },
+    fr: { treasures: 'Trésors de Saïda', missing: 'Je n’ai pas trouvé mon livre', wtitle: 'Titre du livre', wauthor: 'Auteur (facultatif)', send: 'Envoyer', noted: 'Merci, votre demande est notée', enrol: 'M’inscrire', places: 'places restantes', full: 'Complet', yname: 'Nom et prénom', contact: 'Téléphone ou carte lecteur', enrolled: 'Vous êtes inscrit', already: 'Vous êtes déjà inscrit, ou c’est complet', need: 'Remplissez les deux cases', privacy: 'Seul le bibliothécaire voit le nom et le numéro. Enfants : numéro d’un parent.', unknown: 'Ce code n’est pas au catalogue', similar: 'Livres proches', scanned: 'Livre scanné', scanhint: 'Vous pouvez aussi scanner le code-barres d’un livre', am: 'Bonjour !', pm: 'Bonsoir !', settings: 'Réglages', big: 'Grand texte', contrast: 'Contraste élevé', diagb: 'Diagnostic (technicien)', why: 'Quel était le problème ?', not_found: 'Livre introuvable', wrong_shelf: 'Mauvais rayon', not_understood: 'Question non comprise', walk: 'à pied, environ', sec: 's', cutvoice: 'Conversation vocale interrompue, appuyez de nouveau sur « Parler »', tour: 'Visite guidée', novoice: 'Aucune voix française installée sur cet ordinateur', write: 'Écrire', local: 'Hors ligne', typeit: 'Je suis hors ligne, écrivez votre question', offmode: 'Mode hors ligne : écrivez votre question, la réponse vient du serveur de la bibliothèque', hello: 'Bienvenue à la Bibliothèque publique OUANZAR ABDELKRIM de Saïda. Comment puis-je aider ?', talk: 'Parler', book: 'Chercher un livre', guide: 'Guide-moi', quiz: 'Quiz', help: 'Bibliothécaire', stop: 'ARRÊT', release: 'Lever l’arrêt', type: 'Titre ou sujet du livre', go: 'Chercher', where: 'Vers quel rayon ?', confirm: 'Appeler un bibliothécaire ?', yes: 'Oui', no: 'Non', moving: 'Je suis en route (simulation)', arrived: 'Nous y sommes ! (simulation)', stopped: 'Arrêt d’urgence actif', offline: 'Serveur injoignable', wait: 'Un instant…', acc: 'Sans escaliers', sim: 'Simulation', on: 'Micro/caméra actifs', off: 'Micro éteint', again: 'Autre question', hearing: 'Parlez, je vous écoute', silent: 'Je n’entends rien : vérifiez le micro dans les paramètres Windows', news: 'Activités', none: 'Aucune annonce pour le moment', rate: 'Le service vous a plu ?', thanks: 'Merci !', sound: 'Ceci est un test du son', info: 'Infos', hours: 'Horaires', address: 'Adresse', phone: 'Téléphone', services: 'Services', ask: 'Posez une question', listen: 'J’écoute…', unheard: 'Je n’ai pas compris, réessayez ou écrivez', online: 'La reconnaissance vocale passe par le navigateur et nécessite Internet', pick: 'Un livre pour vous', who: 'Pour qui est le livre ?', ages: ['6 – 8 ans', '9 – 11 ans', '12 – 15 ans', 'Adulte'], theme: 'Qu’aimez-vous lire ?', none_book: 'Aucun livre correspondant pour le moment, demandez au bibliothécaire', take: 'Sur mon téléphone', scan: 'Scannez avec l’appareil photo du téléphone', here: 'Vous êtes ici — suivez la ligne verte', demo: 'Plan d’exemple : le plan de la bibliothèque n’est pas encore saisi' },
+    en: { treasures: 'Treasures of Saïda', missing: 'I did not find my book', wtitle: 'Book title', wauthor: 'Author (optional)', send: 'Send', noted: 'Thank you, your request is noted', enrol: 'Sign me up', places: 'places left', full: 'Full', yname: 'Full name', contact: 'Phone number or reader card', enrolled: 'You are registered', already: 'Already registered, or no places left', need: 'Please fill in both boxes', privacy: 'Only the librarian sees the name and number. Children: a parent’s number.', unknown: 'This code is not in the catalogue', similar: 'Related books', scanned: 'Scanned book', scanhint: 'You can also scan a book’s barcode', am: 'Good morning!', pm: 'Good evening!', settings: 'Settings', big: 'Large text', contrast: 'High contrast', diagb: 'Diagnostics (installer)', why: 'What went wrong?', not_found: 'Book not found', wrong_shelf: 'Wrong shelf', not_understood: 'Question not understood', walk: 'on foot, about', sec: 's', cutvoice: 'The voice conversation stopped, press Talk again', tour: 'Guided tour', novoice: 'No English voice is installed on this computer', write: 'Type', local: 'Offline', typeit: 'I am offline, please type your question', offmode: 'Offline mode: type your question, the library server answers', hello: 'Welcome to the OUANZAR ABDELKRIM Public Library of Saida. How can I help?', talk: 'Talk', book: 'Find a book', guide: 'Guide me', quiz: 'Quiz', help: 'Librarian', stop: 'STOP', release: 'Release stop', type: 'Book title or topic', go: 'Search', where: 'Which section?', confirm: 'Call a librarian?', yes: 'Yes', no: 'No', moving: 'On my way (simulation)', arrived: 'Here we are! (simulation)', stopped: 'Emergency stop active', offline: 'Server unreachable', wait: 'One moment…', acc: 'Step-free', sim: 'Simulation', on: 'Mic/camera on', off: 'Mic off', again: 'Another question', hearing: 'Speak, I am listening', silent: 'I hear nothing: check the microphone in Windows settings', news: 'Events', none: 'No announcements yet', rate: 'Did you like the service?', thanks: 'Thank you!', sound: 'This is a sound test', info: 'Info', hours: 'Opening hours', address: 'Address', phone: 'Phone', services: 'Services', ask: 'Ask a question', listen: 'Listening…', unheard: 'I did not catch that, try again or type', online: 'Speech recognition runs through the browser and needs Internet', pick: 'A book for you', who: 'Who is the book for?', ages: ['6 – 8', '9 – 11', '12 – 15', 'Adult'], theme: 'What do you like to read?', none_book: 'No matching book for now, ask the librarian', take: 'To my phone', scan: 'Scan with your phone camera', here: 'You are here — follow the green line', demo: 'Sample map: the library map has not been entered yet' },
+  };
+  let lang = 'ar', open = false, busy = false, speaking = false, estop = false, moving = false, offline = false;
+  let fixed = false, map = null, poller = null, idleTimer = null, wake = null, followRoute = false;
+  const t = k => L[lang][k];
+  const voice = () => $('#statusText').textContent;          // state of the Gemini Live session
+  const audible = () => voice() !== 'IDLE' && (window.slr1Voice?.speakingUntil || 0) > performance.now();
+
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const face = document.createElementNS(svgNS, 'svg');
+  face.setAttribute('viewBox', '30 55 780 1235');
+  face.setAttribute('role', 'img');
+  face.setAttribute('aria-label', 'Robot');
+  // Decorative glass panels behind the robot (icons only: they show no figures).
+  const holo = (x, y, w, h_, icon) => `<g class="holo" transform="translate(${x} ${y})"><rect width="${w}" height="${h_}" rx="18"/><g transform="translate(20 20)">${icon}</g><path d="M22 ${h_ - 48}H${w - 22}M22 ${h_ - 24}H${w - 60}"/></g>`;
+  face.innerHTML = `<g aria-hidden="true">${holo(40, 90, 150, 170, '<path d="M0 8Q28 -6 54 8V70Q28 56 0 70ZM54 8Q80 -6 108 8V70Q80 56 54 70Z"/>')}
+${holo(650, 110, 150, 180, '<circle cx="55" cy="34" r="30"/><circle cx="55" cy="34" r="9"/><path d="M38 60L55 92L72 60"/>')}
+${holo(662, 330, 138, 160, '<circle cx="50" cy="40" r="38"/><path d="M50 16V40L68 52"/>')}</g>
+<ellipse class="shadow" cx="420" cy="1262" rx="340" ry="26"/>
+<g class="bot">
+ <g class="torso">
+  <image href="robot_body.webp" width="840" height="1308"/>
+  <circle class="ring" cx="420" cy="608" r="40"/><circle class="core" cx="420" cy="608" r="26"/>
+  <path class="base" d="M262 1140Q420 1196 578 1140"/>
+ </g>
+ <g class="arm">
+  <image href="robot_arm.webp" width="840" height="1308"/>
+ </g>
+ <g class="head">
+  <image href="robot_head.webp" width="840" height="1308"/>
+  <ellipse class="ear" cx="214" cy="248" rx="7" ry="36"/><ellipse class="ear" cx="626" cy="248" rx="7" ry="36"/>
+  <g class="eyes"><ellipse class="eye" cx="357" cy="222" rx="29" ry="36"/><ellipse class="eye" cx="483" cy="222" rx="29" ry="36"/></g>
+  <path class="mouth" d="M378 294Q420 322 462 294"/>
+  <g class="talk"><rect x="371" y="287" width="14" height="30" rx="6"/><rect x="392" y="277" width="14" height="50" rx="6"/><rect x="413" y="282" width="14" height="40" rx="6"/><rect x="434" y="277" width="14" height="50" rx="6"/><rect x="455" y="287" width="14" height="30" rx="6"/></g>
+ </g>
+</g>`;    // 3D render (scripts/robot3d) with live lights drawn on top
+
+  const root = h('div', { id: 'kiosk', 'data-state': 'idle' });
+  const say = h('div', { class: 'k-say', dir: 'auto', 'aria-live': 'polite' });
+  const panel = h('div', { class: 'k-panel' });
+  const top = h('div', { class: 'k-top' }), bottom = h('div', { class: 'k-bottom' });
+  const level = h('meter', { min: 0, max: 0.4, value: 0, class: 'k-level' });
+  const heard = h('div', { class: 'k-heard' });
+  const hearing = h('div', { class: 'k-hearing' }, level, heard);
+  const diag = h('div', { class: 'k-diag', dir: 'ltr' });   // tells the installer where the voice chain stops
+  const rating = h('div', { class: 'k-rate' });             // anonymous one-touch opinion
+  const tiles = h('div', { class: 'k-tiles' });              // the two things visitors come for
+  const masthead = h('header', { class: 'k-head', dir: 'rtl', lang: 'ar' },
+    h('div', {}, 'مديرية الثقافة و الفنون لولاية سعيدة'), h('strong', {}, 'مكتبة المطالعة العمومية وانزار عبد الكريم بسعيدة'));
+  root.append(masthead, top, h('div', { class: 'k-main' }, h('div', { class: 'k-face' }, face, h('div', { class: 'k-wave', 'aria-hidden': 'true' }, [1, 2, 3, 4, 5, 6, 7].map(() => h('i', {}))), say, tiles, rating, hearing, diag), panel), bottom);
+  document.body.append(root, h('button', { type: 'button', class: 'kiosk-open', onclick: () => start() }, '🤖 شاشة الروبوت · Écran robot'));
+
+  const privacyPill = h('span', { class: 'k-pill' }), batteryPill = h('span', { class: 'k-pill k-battery' }, '🔋 …');
+  function state() {
+    const v = voice();
+    const s = estop ? 'stopped' : offline || v === 'ERROR' ? 'error' : moving ? 'moving' : ear ? 'listening' : speaking || v === 'SPEAKING' || audible() ? 'speaking'
+      : busy || v === 'CONNECTING' ? 'thinking' : v === 'LISTENING' ? 'listening' : 'idle';
+    root.dataset.state = s;
+    root.classList.toggle('k-athome', atHome());
+    rating.style.display = tiles.style.display = atHome() ? '' : 'none';
+    const live = !!ear || (v !== 'IDLE' && v !== 'ERROR');
+    privacyPill.textContent = live ? '🔴 ' + t('on') : '🔒 ' + t('off');
+    privacyPill.classList.toggle('live', live);
+    $('#kMic')?.classList.toggle('on', live);
+  }
+  // Lets the visitor (and the installer) see whether the microphone really picks up sound.
+  function microphone() {
+    const v = window.slr1Voice, live = open && voice() === 'LISTENING' && !audible() && !!v;
+    hearing.style.visibility = live ? 'visible' : 'hidden';
+    if (!live) return;
+    level.value = v.level;
+    const silent = performance.now() - v.lastSound > 6000;
+    heard.textContent = silent ? t('silent') : t('hearing');
+    heard.classList.toggle('warn', silent);
+  }
+  const flag = key => { try { return localStorage.getItem(key) === '1'; } catch (e) { return false; } };
+  function flip(key) { try { localStorage.setItem(key, flag(key) ? '0' : '1'); } catch (e) { /* not remembered */ } look(); }
+  function look() { root.classList.toggle('k-big', flag('slr1_big')); root.classList.toggle('k-contrast', flag('slr1_contrast')); }
+  function diagnostic() {
+    const d = window.slr1Diag;
+    if (!d) { diag.textContent = ''; return; }
+    const on = voice() !== 'IDLE';
+    if (flag('slr1_diag')) diag.textContent = on ? `Google : ${d.replies} réponse(s) · son reçu : ${d.audio}` : d.closed ? `Session fermée : ${d.closed}` : '';
+    else diag.textContent = !on && d.closed && !d.closed.startsWith('1000') ? '⚠️ ' + t('cutvoice') : '';      // 1000 = normal end
+  }
+  setInterval(() => { if (open) { microphone(); diagnostic(); state(); } }, 200);
+  function speak(text) {
+    say.textContent = text;
+    if (!window.speechSynthesis || voice() !== 'IDLE') return;          // never talk over Gemini
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text.replace(/[•📖·]/g, ' '));
+    u.lang = { ar: 'ar-SA', fr: 'fr-FR', en: 'en-US' }[lang];
+    // Some browser voices are Internet services: offline, only voices installed on the computer are used.
+    const found = speechSynthesis.getVoices().filter(x => !window.slr1Net.offline || x.localService).find(x => x.lang.toLowerCase().startsWith(lang));
+    // Never let a voice of another language read the text: better silent, the text stays on screen.
+    if (!found && (window.slr1Net.offline || speechSynthesis.getVoices().length)) return false;
+    if (found) u.voice = found;
+    u.onstart = () => { speaking = true; state(); };
+    u.onend = u.onerror = () => { speaking = false; state(); };
+    speechSynthesis.speak(u);
+  }
+  // A whole text: Gemini reads it if a conversation is open, otherwise the browser voice, sentence by sentence.
+  function readAloud(lines) {
+    if (voice() !== 'IDLE') { if (!window.slr1Narrator?.read(lines.join('\n'))) say.textContent = t('cutvoice'); return; }
+    if (!window.speechSynthesis) return;
+    const all = speechSynthesis.getVoices();
+    const found = all.filter(x => !window.slr1Net.offline || x.localService).find(x => x.lang.toLowerCase().startsWith(lang));
+    if (!found && (window.slr1Net.offline || all.length)) { say.textContent = t('novoice'); return; }
+    speechSynthesis.cancel();
+    // Short pieces: some browsers cut a single long utterance after a few seconds.
+    lines.join(' ').match(/[^.!?؟]+[.!?؟]*/g).forEach(piece => {
+      const u = new SpeechSynthesisUtterance(piece.trim());
+      u.lang = { ar: 'ar-SA', fr: 'fr-FR', en: 'en-US' }[lang];
+      if (found) u.voice = found;
+      u.onstart = () => { speaking = true; state(); };
+      u.onend = u.onerror = () => { speaking = speechSynthesis.speaking; state(); };
+      speechSynthesis.speak(u);
+    });
+  }
+  function show(...nodes) {
+    if (ear) deafen();
+    root.classList.add('has-panel');
+    panel.replaceChildren(h('button', { type: 'button', class: 'k-close', onclick: home, 'aria-label': 'Fermer' }, '✕'), ...nodes);
+    touch();
+  }
+  const atHome = () => !root.classList.contains('has-panel') && voice() === 'IDLE' && !moving && !estop;
+  function thank() { rating.replaceChildren(h('span', {}, t('thanks'))); setTimeout(ratingRow, 5000); }
+  function reasons() {
+    const timer = setTimeout(ratingRow, 20000);
+    rating.replaceChildren(h('span', {}, t('why')), ...['not_found', 'wrong_shelf', 'not_understood'].map(reason => button(t(reason), async () => {
+      clearTimeout(timer); touch();
+      try { await api('/api/v2/feedback/reason', { json: { reason, language: lang } }); thank(); } catch (e) { say.textContent = t('offline'); }
+    }, 'k-why')));
+  }
+  function ratingRow() {
+    rating.replaceChildren(h('span', {}, t('rate')), ...[['😊', 3], ['😐', 2], ['🙁', 1]].map(([icon, value]) =>
+      button(icon, async () => {
+        touch();
+        try { await api('/api/v2/feedback', { json: { rating: value, language: lang } }); if (value === 1) return reasons(); thank(); }
+        catch (e) { say.textContent = t('offline'); }
+      }, 'k-r' + value)));
+  }
+  const title = a => (lang === 'ar' ? a.title_ar || a.title_fr : a.title_fr || a.title_ar);
+  let notes = [], noteIndex = 0, lastTouch = performance.now();
+  async function loadNotes() {
+    try { notes = (await api('/api/v2/announcements')).items; } catch (e) { notes = []; }
+  }
+  async function news() {
+    await loadNotes();
+    let events = [];
+    try { events = (await api('/api/v2/activities')).items; } catch (e) { /* announcements are still shown */ }
+    show(h('h3', {}, '📣 ' + t('news')), ...(notes.length ? notes.map(a => h('div', { class: 'k-book', dir: 'auto' },
+      h('strong', {}, title(a)), h('small', {}, [a.starts, a.ends].filter(Boolean).join(' → ')))) : []), ...(events.length ? events.map(a => h('div', { class: 'k-book', dir: 'auto' },
+      h('strong', {}, title(a)), h('small', {}, `${a.day} ${a.time} · ${a.places_left ? a.places_left + ' ' + t('places') : t('full')}`),
+      a.places_left ? button('✍️ ' + t('enrol'), () => enrolForm(a), 'k-enrol') : null)) : []),
+      notes.length || events.length ? null : h('p', {}, t('none')));
+    speak(notes.length ? notes.map(title).join('. ') : t('none'));
+  }
+  function biography() {
+    const a = window.slr1About[lang];
+    show(h('h3', {}, '👤 ' + a.title), h('img', { class: 'k-portrait', src: 'ouanzar.webp', alt: a.title }),
+      button('🔊 ' + a.listen, () => { touch(); readAloud(a.text); }, 'k-listen'), ...a.text.map(line => h('p', { dir: 'auto' }, line)));
+    speak(a.short);
+  }
+  // Waiting screen: when nobody has touched the robot for 30 s, show the announcements one by one, silently.
+  function attract() {
+    if (!open || !atHome() || !notes.length || performance.now() - lastTouch < 30000) return;
+    say.textContent = '📣 ' + title(notes[noteIndex++ % notes.length]);
+  }
+  setInterval(attract, 8000);
+  setInterval(() => { if (open) loadNotes(); }, 60000);
+  let gazing = null;
+  root.addEventListener('pointerdown', e => {
+    lastTouch = performance.now();
+    const r = face.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2);
+    root.dataset.gaze = dx < -40 ? 'left' : dx > 40 ? 'right' : '';
+    clearTimeout(gazing); gazing = setTimeout(() => { root.dataset.gaze = ''; }, 2500);
+  });
+  // Two beeps and a sentence: separates a speaker problem from a Google problem.
+  function testSound() {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    ctx.resume();
+    [0, 0.35].forEach(at => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = 880; g.gain.value = 0.25; o.connect(g); g.connect(ctx.destination);
+      o.start(ctx.currentTime + at); o.stop(ctx.currentTime + at + 0.2);
+    });
+    setTimeout(() => ctx.close(), 1500);
+    root.dataset.soundTests = (+root.dataset.soundTests || 0) + 1;
+    if (speak(t('sound')) === false) say.textContent = t('novoice');
+  }
+  // Question by voice without Gemini: browser recognition -> library server -> browser speech.
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let ear = null;
+  function deafen() { const r = ear; ear = null; r?.abort(); state(); }
+  async function info() {
+    let d;
+    try { d = await api('/api/library/info'); offline = false; } catch (e) { offline = true; say.textContent = t('offline'); return state(); }
+    const answer = h('div', { id: 'kAnswer', dir: 'auto' });
+    const input = h('input', { id: 'kAsk', placeholder: t('ask'), dir: 'auto', autocomplete: 'off' });
+    const send = async () => {
+      const text = input.value.trim();
+      if (!text) return;
+      touch();
+      const r = await ask({ text });
+      if (!r) return;
+      const books = r.data.books || [], text_ = books.length ? r.reply.split('\n')[0] : r.reply;   // cards replace the list
+      answer.replaceChildren(h('p', { dir: 'auto', style: 'white-space:pre-line' }, text_),
+        ...books.slice(0, 5).map(b => bookCard(b.title, `${b.author} · ${b.shelf_code} · ${b.availability}`, b.section_code)));
+      speak(text_); say.textContent = '';
+    };
+    const listen = () => {
+      if (ear || voice() !== 'IDLE') return;                     // Gemini already owns the microphone
+      window.speechSynthesis?.cancel(); speaking = false;
+      const r = ear = new SR();
+      r.lang = { ar: 'ar-DZ', fr: 'fr-FR', en: 'en-US' }[lang];
+      r.onresult = e => { input.value = e.results[0][0].transcript; if (e.results[0].isFinal) { ear = null; send(); } };
+      r.onerror = () => { if (ear === r) { ear = null; say.textContent = t('unheard'); state(); } };
+      r.onend = () => { if (ear === r) { ear = null; say.textContent = t('unheard'); state(); } };
+      say.textContent = t('listen'); r.start(); state();
+    };
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') send(); touch(); });
+    show(h('h3', {}, 'ℹ️ ' + t('ask')),
+      h('div', { class: 'k-askline' }, input, button(t('go'), send, 'k-send'), SR && !window.slr1Net.offline ? button('🎤', listen, 'k-ear') : null),
+      window.slr1Net.offline ? h('small', {}, t('offmode')) : SR ? h('small', {}, t('online')) : null, answer,
+      h('h3', { dir: 'auto' }, d.name),
+      ...[['hours', d.opening_hours], ['address', d.address], ['phone', d.phone], ['services', d.services]]
+        .map(([label, value]) => h('div', { class: 'k-book', dir: 'auto' }, h('strong', {}, t(label)), h('small', {}, value))));
+  }
+  // "Find a book that suits you": two touches, then suggestions from the real catalogue with the reason.
+  const AGES = ['6-8', '9-11', '12-15', ''];
+  function pick() {
+    show(h('h3', {}, '✨ ' + t('who')), h('div', { class: 'k-choices' }, AGES.map((age, i) => button(t('ages')[i], () => pickTheme(age), 'k-age'))));
+    speak(t('who'));
+  }
+  async function pickTheme(age) {
+    try {
+      const d = await api('/api/library/sections');
+      show(h('h3', {}, '✨ ' + t('theme')), h('div', { class: 'k-choices' }, d.items.map(s => button(s.name, () => suggest(age, s.code), 'k-theme'))));
+      speak(t('theme'));
+    } catch (e) { offline = true; say.textContent = t('offline'); state(); }
+  }
+  function takeAway(id, box) {
+    box.replaceChildren(h('img', { class: 'k-qr', alt: 'QR', src: base() + `/api/v2/books/${id}/qr.png` }), h('small', {}, t('scan')));
+    touch();
+  }
+  async function suggest(age, section) {
+    try {
+      const d = await api(`/api/v2/recommend?lang=${lang}&section=${encodeURIComponent(section)}` + (age ? '&age=' + age : ''));
+      offline = false;
+      show(h('h3', {}, '✨ ' + t('pick')), ...(d.items.length ? d.items.map(b => {
+        const card = bookCard(b.title, `${b.author} · ${b.shelf_code} · ${b.availability}`, b.section_code), out = h('div', {});
+        card.append(h('small', {}, b.why.join(' · ')), button('📱 ' + t('take'), () => takeAway(b.id, out), 'k-take'), out);
+        return card;
+      }) : [h('p', {}, t('none_book')), button('🙋 ' + t('help'), librarian)]), button(t('again'), pick));
+      speak(d.items.length ? t('pick') : t('none_book'));
+    } catch (e) { offline = true; say.textContent = t('offline'); state(); }
+  }
+  function homeTiles() {
+    const tile = (icon, key, fn, cls) => h('button', { type: 'button', class: cls, onclick: () => { touch(); fn(); } }, h('span', {}, icon), t(key));
+    tiles.replaceChildren(tile('📚', 'book', findBook, 'k-tile-find'), tile('✨', 'pick', pick, 'k-tile-pick'),
+      h('button', { type: 'button', class: 'k-tile-about', onclick: () => { touch(); biography(); } }, h('span', {}, '👤'), window.slr1About[lang].title),
+      tile('🏺', 'treasures', treasures, 'k-tile-about k-tile-treasure'));
+  }
+  function home() {
+    drawer.hidden = true;
+    deafen(); followRoute = false; root.classList.remove('has-panel'); panel.replaceChildren();
+    say.textContent = t(new Date().getHours() < 12 ? 'am' : 'pm') + ' ' + t('hello'); window.speechSynthesis?.cancel(); speaking = false; state();
+  }
+  function touch() {                              // forget the last visitor after 90 s of silence
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => { if (!moving && voice() === 'IDLE') home(); else touch(); }, 90000);
+  }
+  const button = (label, onclick, cls) => h('button', { type: 'button', class: cls, onclick }, label);
+  const bookCard = (title, info, section) => h('div', { class: 'k-book' }, h('strong', { dir: 'auto' }, title), h('small', { dir: 'auto' }, info),
+    section ? button('🗺️ ' + t('guide'), () => guide(section)) : null);
+
+  async function ask(body) {
+    busy = true; say.textContent = t('wait'); state();
+    try {
+      const r = await api('/api/v2/chat', { json: { language: lang, local_only: window.slr1Net.offline, ...body } });
+      offline = false; return r;
+    } catch (e) { offline = true; say.textContent = t('offline') + ' (' + e.message + ')'; return null; }
+    finally { busy = false; state(); }
+  }
+  function wishForm() {
+    const name = h('input', { id: 'kWish', placeholder: t('wtitle'), dir: 'auto', autocomplete: 'off', maxlength: 200 });
+    const author = h('input', { id: 'kWishBy', placeholder: t('wauthor'), dir: 'auto', autocomplete: 'off', maxlength: 120 });
+    const note = h('p', { id: 'kNote' });
+    show(h('h3', {}, '🔎 ' + t('missing')), name, author, button(t('send'), async () => {
+      touch();
+      if (name.value.trim().length < 2) { note.textContent = t('wtitle'); return; }
+      try {
+        await api('/api/v2/wishes', { json: { title: name.value, author: author.value } });
+        name.value = author.value = ''; note.textContent = t('noted'); speak(t('noted'));
+      } catch (e) { note.textContent = t('offline'); }
+    }, 'k-send'), note);
+  }
+  function enrolForm(a) {
+    const who = h('input', { id: 'kName', placeholder: t('yname'), dir: 'auto', autocomplete: 'off', maxlength: 100 });
+    const contact = h('input', { id: 'kContact', placeholder: t('contact'), dir: 'ltr', autocomplete: 'off', maxlength: 40 });
+    const note = h('p', { id: 'kNote' });
+    show(h('h3', { dir: 'auto' }, '🗓️ ' + title(a)), h('p', {}, `${a.day} ${a.time}`), who, contact, h('small', {}, t('privacy')),
+      button(t('enrol'), async () => {
+        touch();
+        if (who.value.trim().length < 3 || contact.value.trim().length < 4) { note.textContent = t('need'); return; }
+        try {
+          await api(`/api/v2/activities/${a.id}/register`, { json: { name: who.value, contact: contact.value } });
+          who.value = contact.value = ''; note.textContent = t('enrolled'); speak(t('enrolled'));
+        } catch (e) { note.textContent = t('already'); }
+      }, 'k-send'), note);
+  }
+  async function treasures() {
+    let items = [];
+    try { items = (await api('/api/v2/heritage')).items; } catch (e) { say.textContent = t('offline'); }
+    const pick_ = (x, k) => (lang === 'ar' ? x[k + '_ar'] : x[k + '_fr'] || x[k + '_ar']);
+    show(h('h3', {}, '🏺 ' + t('treasures')), button('👤 ' + window.slr1About[lang].title, biography, 'k-entry'),
+      ...items.map(x => button((x.image ? '🖼️ ' : '📜 ') + pick_(x, 'title'), () => {
+        show(h('h3', { dir: 'auto' }, pick_(x, 'title')), x.image ? h('img', { class: 'k-portrait', src: base() + `/api/v2/heritage/${x.id}/image`, alt: '' }) : null,
+          button('🔊 ' + window.slr1About[lang].listen, () => { touch(); readAloud(pick_(x, 'text').split('\n')); }, 'k-listen'),
+          h('p', { dir: 'auto', style: 'white-space:pre-line' }, pick_(x, 'text')), x.credit ? h('small', { dir: 'auto' }, x.credit) : null);
+      }, 'k-entry')));
+    speak(t('treasures'));
+  }
+  // A USB barcode reader behaves like a very fast keyboard that ends with Enter.
+  let typed = '', typedAt = 0;
+  document.addEventListener('keydown', e => {
+    if (!open || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) { typed = ''; return; }
+    const now_ = performance.now();
+    if (now_ - typedAt > 120) typed = '';
+    typedAt = now_;
+    if (e.key === 'Enter') {
+      const code = typed; typed = '';
+      if (code.replace(/\D/g, '').length >= 8) { e.preventDefault(); scanned(code); }
+    } else if (/^[0-9Xx-]$/.test(e.key)) typed += e.key;
+  }, true);
+  async function scanned(code) {
+    touch();
+    try {
+      const d = await api('/api/v2/scan?code=' + encodeURIComponent(code));
+      const row = b => bookCard(b.title, `${b.author} · ${b.shelf_code} · ${b.availability}`, b.section_code);
+      show(h('h3', {}, '📖 ' + t('scanned')), row(d.book), d.similar.length ? h('h3', {}, t('similar')) : null, ...d.similar.map(row));
+      speak(d.book.title);
+    } catch (e) { show(h('h3', {}, t('unknown')), h('p', { dir: 'ltr' }, code), button('🔎 ' + t('missing'), wishForm, 'k-send')); speak(t('unknown')); }
+  }
+  function findBook() {
+    const input = h('input', { id: 'kQuery', placeholder: t('type'), dir: 'auto', autocomplete: 'off' });
+    const results = h('div', { id: 'kResults' });
+    const go = async () => {
+      if (!input.value.trim()) return;
+      if (/^[\d\sXx-]{8,}$/.test(input.value.trim())) return scanned(input.value.trim());      // barcode typed or scanned
+      const r = await ask({ text: input.value.trim(), agent: 'book_search' });
+      if (!r) return;
+      const books = r.data.books || [];
+      results.replaceChildren(...books.map(b => bookCard(b.title, `${b.author} · ${b.shelf_code} · ${b.availability}`, b.section_code)));
+      speak(books.length ? r.reply.split('\n')[0] : r.reply);
+    };
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') go(); touch(); });
+    show(h('h3', {}, t('book')), input, button(t('go'), go), results, h('small', {}, t('scanhint')), button('🔎 ' + t('missing'), wishForm, 'k-missing'));
+    input.focus(); speak(t('type'));
+  }
+  async function chooseSection() {
+    try {
+      const d = await api('/api/library/sections');
+      show(h('h3', {}, t('where')), h('label', {}, h('input', { type: 'checkbox', id: 'kAcc', style: 'width:auto' }), ' ♿ ' + t('acc')),
+        h('div', {}, d.items.map(s => button(s.name, () => guide(s.code)))));
+      speak(t('where'));
+    } catch (e) { offline = true; say.textContent = t('offline'); state(); }
+  }
+  function drawMap(box, robot) {
+    if (!map) return;
+    const floor = map.floors.find(f => f.id === robot.position.floor) || map.floors[0], S = 24, g = floor.grid;
+    const el = (tag, a) => { const n = document.createElementNS(svgNS, tag); for (const [k, v] of Object.entries(a)) n.setAttribute(k, v); return n; };
+    const svg = el('svg', { viewBox: `0 0 ${g[0].length * S} ${g.length * S}` });
+    g.forEach((row, y) => [...row].forEach((c, x) => svg.append(el('rect', { x: x * S, y: y * S, width: S, height: S, stroke: '#0f172a', fill: { '#': '#475569', s: '#a16207', L: '#0e7490' }[c] || '#1e293b' }))));
+    const points = [robot.position, ...robot.route].filter(c => c.floor === floor.id).map(c => `${c.x * S + 12},${c.y * S + 12}`).join(' ');
+    svg.append(el('polyline', { points, fill: 'none', stroke: '#22c55e', 'stroke-width': 5, 'stroke-dasharray': '8 5' }));
+    for (const [code, p] of Object.entries(map.points)) if (p.floor === floor.id) {
+      const label = el('text', { x: p.x * S + 12, y: p.y * S + 16, 'text-anchor': 'middle', fill: '#fde68a', 'font-size': 13, 'font-weight': 800 });
+      label.textContent = code; svg.append(label);
+    }
+    svg.append(el('circle', { cx: robot.position.x * S + 12, cy: robot.position.y * S + 12, r: 10, fill: '#67e8f9', stroke: '#fff', 'stroke-width': 3 }));
+    box.replaceChildren(svg);
+  }
+  function routePanel(target) {
+    followRoute = true;
+    show(h('h3', {}, `🗺️ ${target || ''} · ${t('sim')}`), h('div', { id: 'kMap' }));
+  }
+  // Fixed robot: show the way from the desk to the shelf, floor by floor. Nothing moves.
+  async function showWay(code, accessible) {
+    try {
+      map = await api('/api/v2/map');
+      const route = await api(`/api/v2/map/route?section=${encodeURIComponent(code)}&accessible=${accessible}`);
+      offline = false;
+      const floorsUsed = [...new Set(route.cells.map(c => c.floor))];
+      const boxes = floorsUsed.map(id => {
+        const cells = route.cells.filter(c => c.floor === id), box = h('div', {});
+        drawMap(box, { position: cells[0], route: cells.slice(1) });
+        return h('div', {}, floorsUsed.length > 1 ? h('h3', { dir: 'auto' }, map.floors.find(f => f.id === id).name) : null, box);
+      });
+      show(h('h3', {}, `🗺️ ${route.target} · ${route.distance_m} m`), h('p', {}, '🔵 ' + t('here')),
+        h('p', { class: 'k-walk' }, `🚶 ${t('walk')} ${Math.max(5, Math.round(route.distance_m / 0.8 / 5) * 5)} ${t('sec')}`),
+        route.demo_map ? h('p', {}, '⚠️ ' + t('demo')) : null, ...boxes);
+      speak(t('here'));
+    } catch (e) { say.textContent = e.message; }
+  }
+  window.addEventListener('slr1:route', e => { if (open) showWay(e.detail, false); });
+  async function guide(code) {
+    const accessible = !!$('#kAcc')?.checked;
+    if (fixed) return showWay(code, accessible);
+    const r = await ask({ text: code, agent: 'navigation', params: { section: code, robot: true, accessible } });
+    if (!r) return;
+    const robot = r.data.robot;
+    if (!robot || robot.accepted === false) return speak(estop ? t('stopped') : (r.reply || robot?.reason));
+    moving = robot.moving; routePanel(code); speak(moving ? t('moving') : t('arrived')); poll();
+  }
+  async function quiz() {
+    try {
+      const d = await api(`/api/v2/kids/quiz?age=9-11&lang=${lang}`), q = d.items[0];
+      const why = h('p', {});
+      const row = h('div', {}, q.choices.map((c, i) => button(c, e => {
+        if (row.dataset.done) return;
+        row.dataset.done = 1;
+        const ok = i === q.answer_index;
+        e.currentTarget.style.background = ok ? '#16a34a' : '#dc2626';
+        row.children[q.answer_index].style.background = '#16a34a';
+        why.textContent = (ok ? '⭐ ' : '💡 ') + q.explanation; speak(q.explanation);
+      })));
+      show(h('h3', { dir: 'auto' }, q.question), row, why, button(t('again'), quiz));
+      speak(q.question);
+    } catch (e) { offline = true; say.textContent = t('offline'); state(); }
+  }
+  function librarian() {
+    show(h('h3', {}, t('confirm')), button(t('yes'), async () => {
+      const r = await ask({ text: 'robot screen', agent: 'reader_services', params: { reason: 'Demande depuis l’écran du robot' } });
+      if (r) { home(); speak(r.reply); }
+    }), button(t('no'), home));
+    speak(t('confirm'));
+  }
+  async function emergency() {
+    try {
+      if (estop) await api('/api/v2/sim/estop_reset', { method: 'POST' });
+      else await api('/api/v2/robot/estop', { method: 'POST' });
+      offline = false;
+    } catch (e) { offline = true; say.textContent = t('offline'); }
+    await poll();
+    if (estop) speak(t('stopped')); else home();
+  }
+  const talk = () => {
+    deafen(); window.speechSynthesis?.cancel(); speaking = false; touch();
+    if (window.slr1Net.offline) return info().then(() => { say.textContent = t('typeit'); $('#kAsk')?.focus(); speak(t('typeit')); });
+    $('#controlBtn').click();                                   // Gemini Live: needs Internet
+  };
+
+  async function loadMode() {
+    try { fixed = window.slr1Fixed = !!(await api('/api/library/info')).robot_fixed; offline = false; } catch (e) { offline = true; }
+    root.classList.toggle('k-fixed', fixed);
+    if (fixed) { moving = false; estop = false; }
+  }
+  loadMode();
+  async function poll() {
+    if (fixed) return state();                               // no battery, no motion: nothing to follow
+    try {
+      const r = await api('/api/v2/sim/status');
+      offline = false;
+      const wasMoving = moving, wasStopped = estop;
+      moving = r.moving; estop = r.emergency_stop;
+      batteryPill.textContent = `🔋 ${r.battery_percent}% (${t('sim')})`;
+      // A voice request ("take me to…") starts the simulator without touching the screen.
+      if (moving && !followRoute) { map = map || await api('/api/v2/map'); routePanel(r.target); }
+      if (followRoute && $('#kMap')) { map = map || await api('/api/v2/map'); drawMap($('#kMap'), r); }
+      if (wasMoving && !moving && r.state === 'arrived') speak(t('arrived'));
+      if (wasStopped !== estop) controls();
+    } catch (e) { offline = true; }
+    state();
+  }
+  function controls() {
+    const key = (icon, label, fn, cls, id) => h('button', { type: 'button', class: cls, id, onclick: () => { touch(); fn(); } }, h('span', {}, icon), label);
+    bottom.replaceChildren(key(window.slr1Net.offline ? '⌨️' : '🎙️', window.slr1Net.offline ? t('write') : t('talk'), talk, 'k-mic', 'kMic'), key('📚', t('book'), findBook, '', 'kBook'), key('🧭', t('guide'), chooseSection, '', 'kGuide'),
+      key('🧠', t('quiz'), quiz, '', 'kQuiz'), key('🙋', t('help'), librarian, '', 'kHelp'), key('📣', t('news'), news, '', 'kNews'), key('ℹ️', t('info'), info, '', 'kInfo'), fixed ? '' : key('🛑', estop ? t('release') : t('stop'), emergency, 'k-stop', 'kStop'));
+  }
+  const drawer = h('div', { class: 'k-drawer', hidden: 'hidden' });
+  function settings() {
+    const toggle = (label, key, cls) => { const b = button(label, () => { flip(key); b.setAttribute('aria-pressed', String(flag(key))); }, cls); b.setAttribute('aria-pressed', String(flag(key))); return b; };
+    drawer.replaceChildren(button('🔊', testSound, 'k-sound'),
+      button(window.slr1Fx?.muted ? '🔕' : '🔔', e => {          // silence the clicks in the reading room
+        const off = window.slr1Fx?.toggle();
+        e.currentTarget.textContent = off ? '🔕' : '🔔';
+        if (!off) window.slr1Fx.play();
+      }, 'k-mute'),
+      toggle('A+ ' + t('big'), 'slr1_big', 'k-bigb'), toggle('◐ ' + t('contrast'), 'slr1_contrast', 'k-contrastb'), toggle('🛠 ' + t('diagb'), 'slr1_diag', 'k-diagb'),
+      button('▶ ' + t('tour'), () => { drawer.hidden = true; tour(); }, 'k-tour'));
+  }
+  // Guided tour for visitors and open days; any touch ends it and leaves a clean welcome screen.
+  let touring = null;
+  function endTour() { if (touring === null) return; clearTimeout(touring); touring = null; root.classList.remove('k-touring'); home(); }
+  function tour() {
+    endTour();
+    const steps = [home, chooseSection, pick, news, info];
+    let n = 0;
+    root.classList.add('k-touring');
+    const next = () => { if (!open || n >= steps.length) return endTour(); steps[n++](); touring = setTimeout(next, 7000); };
+    next();
+  }
+  root.addEventListener('pointerdown', () => endTour(), true);
+  function header() {
+    let hold = null;
+    const brand = h('span', { class: 'k-brand', title: 'Maintenir 2 s : visite guidée' }, 'OUANZAR · SL-R1');
+    brand.addEventListener('pointerdown', () => { hold = setTimeout(tour, 2000); });
+    for (const e of ['pointerup', 'pointerleave', 'pointercancel']) brand.addEventListener(e, () => clearTimeout(hold));
+    const exit = button('🏠', stop, 'k-exit');
+    exit.title = exit.ariaLabel = 'الصفحة الرئيسية · Accueil';
+    const net = button('', () => window.slr1Net.toggle(), 'k-net');
+    const cut = window.slr1Net.offline;
+    net.textContent = cut ? '📴 ' + t('local') : '🌐';
+    net.title = net.ariaLabel = 'وضع بدون إنترنت · Mode hors ligne';
+    net.setAttribute('aria-pressed', String(cut));
+    const gear = button('⚙️', () => { drawer.hidden = !drawer.hidden; }, 'k-gear');
+    gear.title = gear.ariaLabel = t('settings');
+    settings();
+    const full = button(document.fullscreenElement ? '🗗' : '⛶', () => document.fullscreenElement
+      ? document.exitFullscreen() : root.requestFullscreen?.().catch(() => {}), 'k-full');
+    full.title = full.ariaLabel = 'ملء الشاشة · Plein écran';
+    full.setAttribute('aria-pressed', String(!!document.fullscreenElement));
+    // Fixed places whatever the language: who and where | what the robot is doing | language and way out.
+    top.replaceChildren(h('div', { class: 'k-zone k-id' }, brand), h('div', { class: 'k-zone k-status' }, privacyPill, batteryPill, net),
+      h('div', { class: 'k-zone k-nav' }, h('span', { class: 'k-langs' }, ['ar', 'fr', 'en'].map(c => button({ ar: 'ع', fr: 'FR', en: 'EN' }[c], () => setLang(c), 'k-lang-' + c))), full, gear, exit), drawer);
+  }
+  document.addEventListener('fullscreenchange', () => {
+    const b = top.querySelector('.k-full');
+    if (b) { b.textContent = document.fullscreenElement ? '🗗' : '⛶'; b.setAttribute('aria-pressed', String(!!document.fullscreenElement)); }
+  });
+  addEventListener('slr1net', () => {
+    if (window.slr1Net.offline) { deafen(); if (voice() !== 'IDLE') $('#controlBtn').click(); }   // close any cloud voice session
+    if (open) { header(); controls(); home(); }
+  });
+  function setLang(c) { lang = c; window.slr1Lang.set(c); root.dir = c === 'ar' ? 'rtl' : 'ltr'; header(); controls(); ratingRow(); homeTiles(); home(); }
+
+  async function start() {
+    if (open) return;
+    document.querySelector('[data-tab="assistant"]').click();       // releases chat mic and vision camera
+    open = true; look(); root.classList.add('open'); document.body.style.overflow = 'hidden'; setLang(window.slr1Lang.get()); loadNotes(); lastTouch = performance.now();
+    history.replaceState(null, '', '#robot');
+    loadMode().then(() => { controls(); poll(); }); poller = setInterval(poll, 700);
+    try { wake = await navigator.wakeLock?.request('screen'); } catch (e) { /* screen may sleep */ }
+  }
+  function stop() {
+    endTour(); drawer.hidden = true;
+    deafen(); open = false; followRoute = false; document.body.style.overflow = ''; root.classList.remove('open', 'has-panel');
+    clearInterval(poller); clearTimeout(idleTimer); window.speechSynthesis?.cancel(); wake?.release(); wake = null;
+    history.replaceState(null, '', location.pathname);
+    if (document.fullscreenElement) document.exitFullscreen();
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && open) stop(); });
+
+  // Mirror what the Gemini voice session does onto the robot screen.
+  new MutationObserver(() => { if (open) state(); }).observe($('#statusText'), { childList: true, characterData: true, subtree: true });
+  new MutationObserver(() => {
+    const last = [...document.querySelectorAll('#transcriptionContainer .transcription-bubble')].pop();
+    if (open && last) { say.textContent = last.textContent; touch(); }
+  }).observe($('#transcriptionContainer'), { childList: true });
+  new MutationObserver(() => {
+    if (!open || voice() === 'IDLE') return;
+    const rows = [...document.querySelectorAll('#catalogResults .book-row')].slice(0, 5);
+    if (rows.length) { followRoute = false; show(...rows.map(r => bookCard(r.querySelector('strong').textContent, [...r.querySelectorAll('small')].map(s => s.textContent).join(' · ')))); }
+  }).observe($('#catalogResults'), { childList: true });
+
+  if (location.hash === '#robot') start();
+})();

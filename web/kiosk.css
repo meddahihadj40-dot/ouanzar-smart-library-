@@ -1,0 +1,220 @@
+.kiosk-open{position:fixed;right:1rem;bottom:6rem;z-index:800;width:auto;padding:.8rem 1.1rem;background:#0891b2;color:#fff;border-radius:999px;box-shadow:0 6px 20px #0008}
+#kiosk{position:fixed;inset:0;z-index:900;background:radial-gradient(circle at 50% 35%,#16335ccc,#030712f5 70%),repeating-linear-gradient(180deg,transparent 0 17vh,#5b3a22 17vh 18.2vh),repeating-linear-gradient(90deg,#7f1d1d 0 2.2vmin,#0b1220 2.2vmin 2.6vmin,#155e75 2.6vmin 5.4vmin,#0b1220 5.4vmin 5.8vmin,#854d0e 5.8vmin 7.4vmin,#0b1220 7.4vmin 7.8vmin,#1e3a8a 7.8vmin 10.6vmin,#0b1220 10.6vmin 11vmin);color:#f8fafc;display:none;grid-template-rows:auto auto 1fr auto;gap:1.2vmin;padding:1.6vmin;overflow:hidden;user-select:none}
+#kiosk.open{display:grid}
+#kiosk button{width:auto;padding:0;border:0;color:#fff;font:inherit;font-weight:700;border-radius:2.2vmin;background:#1e3a5f;touch-action:manipulation;gap:.3em}
+#kiosk .k-top{display:flex;align-items:center;justify-content:space-between;gap:1vmin;font-size:clamp(11px,2.2vmin,20px)}
+#kiosk .k-top button{padding:.5em .8em}#kiosk .k-top span:has(button){display:flex;gap:.4em;direction:ltr}
+#kiosk .k-brand{font-weight:800;color:#67e8f9;cursor:pointer}
+#kiosk .k-pill{border:1px solid #334155;border-radius:999px;padding:.3em .7em;white-space:nowrap}
+#kiosk .k-pill.live{background:#7f1d1d;border-color:#ef4444}
+#kiosk .k-main{min-height:0;display:grid;grid-template-columns:1fr;grid-template-rows:1fr;gap:1.5vmin}
+#kiosk.has-panel .k-main{grid-template-columns:2fr 3fr}
+#kiosk .k-face{min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1vmin;text-align:center}
+#kiosk .k-face svg{width:100%;height:100%;min-height:0;flex:1;max-height:56vh;direction:ltr}
+#kiosk .k-say{font-size:clamp(14px,3.4vmin,34px);line-height:1.5;max-height:24vh;overflow:auto;white-space:pre-line;max-width:60ch}
+#kiosk .k-panel{min-height:0;overflow:auto;background:#0f172acc;border:1px solid #334155;border-radius:2.5vmin;padding:2vmin;display:none;font-size:clamp(13px,2.8vmin,26px)}
+#kiosk.has-panel .k-panel{display:block}
+#kiosk .k-panel button{padding:.6em .9em;margin:.3em}
+#kiosk .k-panel .k-close{float:inline-end;background:#475569}
+#kiosk .k-panel svg{width:100%;height:auto;direction:ltr}
+#kiosk .k-panel input{width:100%;font-size:1em;padding:.7em;margin:.4em 0;border-radius:1.5vmin;border:1px solid #475569;background:#020617;color:#fff}
+#kiosk .k-book{border:1px solid #334155;border-radius:1.5vmin;padding:.6em;margin:.4em 0}
+#kiosk .k-book small{display:block;color:#94a3b8}
+#kiosk .k-bottom{display:grid;grid-template-columns:repeat(8,1fr);gap:1.2vmin}
+#kiosk .k-bottom button{min-height:clamp(56px,13vmin,130px);flex-direction:column;font-size:clamp(11px,2.3vmin,22px);text-align:center}
+#kiosk .k-bottom button span{font-size:2em;line-height:1.1}
+#kiosk .k-bottom .k-mic{background:#2563eb}#kiosk .k-bottom .k-mic.on{background:#7c3aed}
+#kiosk button.k-stop{background:#dc2626;outline:.5vmin solid #fecaca}
+/* ---- the robot: one glow colour per state ---- */
+#kiosk{--glow:#67e8f9}
+#kiosk[data-state=listening]{--glow:#4ade80}
+#kiosk[data-state=thinking]{--glow:#fbbf24}
+#kiosk[data-state=stopped],#kiosk[data-state=error]{--glow:#f87171}
+#kiosk .eye{fill:var(--glow);transform-box:fill-box;transform-origin:center;animation:blink 5s infinite;filter:drop-shadow(0 0 18px var(--glow))}
+#kiosk .eyes{animation:look 9s infinite}
+#kiosk .mouth{fill:none;stroke:var(--glow);stroke-width:12;stroke-linecap:round;filter:drop-shadow(0 0 12px var(--glow))}
+#kiosk .talk{display:none;fill:var(--glow);filter:drop-shadow(0 0 10px var(--glow))}
+#kiosk .talk rect{transform-box:fill-box;transform-origin:center}
+#kiosk .ring{fill:#060a12;stroke:var(--glow);stroke-width:7}
+#kiosk .core,#kiosk .ear{fill:var(--glow);filter:drop-shadow(0 0 20px var(--glow));animation:breathe 3.2s ease-in-out infinite}
+#kiosk .ear{animation-duration:4.5s}
+#kiosk .base{fill:none;stroke:var(--glow);stroke-width:9;stroke-linecap:round;filter:drop-shadow(0 0 16px var(--glow));animation:breathe 3.2s ease-in-out infinite}
+#kiosk .shadow{fill:#000;opacity:.5;filter:blur(14px)}
+#kiosk .bot{animation:float 5s ease-in-out infinite}
+#kiosk .head{transform-box:view-box;transform-origin:420px 405px;transition:transform .5s}
+#kiosk[data-state=listening] .eye{animation:none;transform:scale(1.14)}
+#kiosk[data-state=listening] .head{transform:rotate(-5deg)}
+#kiosk[data-state=listening] .core{animation-duration:1s}
+#kiosk[data-state=thinking] .eyes{animation:look 1.4s infinite}
+#kiosk[data-state=thinking] .head{transform:rotate(4deg)}
+#kiosk[data-state=speaking] .mouth{display:none}
+#kiosk[data-state=speaking] .talk{display:block}
+#kiosk[data-state=speaking] .talk rect{animation:talk .34s ease-in-out infinite alternate}
+#kiosk[data-state=speaking] .talk rect:nth-child(2n){animation-delay:.12s}
+#kiosk[data-state=speaking] .talk rect:nth-child(3n){animation-delay:.22s}
+#kiosk[data-state=speaking] .bot{animation-duration:2s}
+#kiosk[data-state=moving] .eyes{animation:none;transform:translateX(20px)}
+#kiosk[data-state=moving] .bot{animation:drive .6s ease-in-out infinite alternate}
+#kiosk[data-state=stopped] .eye,#kiosk[data-state=error] .eye,#kiosk[data-state=stopped] .bot,#kiosk[data-state=error] .bot{animation:none}
+#kiosk[data-state=stopped] .mouth,#kiosk[data-state=error] .mouth{d:path("M386 304H454")}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+@keyframes look{0%,40%,100%{transform:translateX(0)}50%,60%{transform:translateX(-16px)}75%,85%{transform:translateX(16px)}}
+@keyframes talk{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
+@keyframes breathe{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+@keyframes drive{from{transform:translate(-12px,0)}to{transform:translate(12px,-6px)}}
+@media(orientation:portrait){#kiosk.has-panel .k-main{grid-template-columns:1fr;grid-template-rows:2fr 3fr}#kiosk .k-bottom{grid-template-columns:repeat(4,1fr)}}
+@media(max-height:500px){#kiosk .k-bottom button{min-height:62px}#kiosk .k-bottom button span{font-size:1.5em}#kiosk .k-say{max-height:16vh}}
+@media(prefers-reduced-motion:reduce){#kiosk .eye,#kiosk .eyes,#kiosk .talk rect,#kiosk .base,#kiosk .core,#kiosk .ear,#kiosk .bot{animation:none!important;transition:none}}
+.file-warning{background:#7f1d1d;color:#fff;padding:1rem;text-align:center;font-weight:700}
+.file-warning a{color:#fde68a}
+#kiosk .k-hearing{display:flex;gap:.8em;align-items:center;justify-content:center;visibility:hidden;font-size:clamp(12px,2.2vmin,20px)}
+#kiosk .k-level{width:18vmin;height:2vmin}
+#kiosk .k-heard.warn{color:#fbbf24;font-weight:700}
+#kiosk .k-diag{text-align:center;opacity:.6;font-size:clamp(11px,1.8vmin,16px)}
+#kiosk .k-rate{display:flex;gap:.6em;align-items:center;justify-content:center;flex-wrap:wrap;font-size:clamp(12px,2.4vmin,22px)}
+#kiosk .k-rate button{font-size:1.7em;padding:.1em .35em;background:transparent}
+#kiosk .k-askline{display:flex;gap:.4em;align-items:center}#kiosk .k-askline input{flex:1;min-width:0}#kiosk .k-askline button{margin:0}
+#kiosk .k-tiles{display:flex;gap:2vmin;justify-content:center;flex-wrap:wrap;width:100%}
+#kiosk .k-tiles button{font-size:clamp(14px,3.2vmin,30px);padding:.8em 1.4em;background:#0e7490}
+#kiosk .k-tiles .k-tile-pick{background:#a16207}
+#kiosk .k-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:.5em}
+#kiosk .k-choices button{min-height:3.4em}
+#kiosk .k-qr{width:min(36vmin,260px);display:block;margin:.4em auto;border-radius:1vmin}
+#kiosk .k-head{text-align:center;line-height:1.45;border-bottom:2px solid #c9a24b;padding-bottom:.4vmin;font-size:clamp(12px,2.3vmin,23px);color:#f1e7cc}
+#kiosk .k-head strong{display:block;font-size:1.18em;color:#fff}
+@media(max-height:500px){#kiosk .k-head{font-size:11px;line-height:1.3}}
+/* masthead: two centred lines (the page's own header style must not apply) */
+#kiosk header.k-head{display:block;margin:0;width:100%;background:none;box-shadow:none;border-radius:0;border:0;border-bottom:2px solid #c9a24b;padding:0 0 .4vmin}
+#kiosk .k-face svg{max-height:64vh}
+@media(min-width:900px) and (min-height:480px) and (orientation:landscape){
+  #kiosk:not(.has-panel) .k-face{display:grid;grid-template-columns:1fr 1.25fr;grid-template-rows:1fr auto auto 1fr;column-gap:3vmin;align-items:center}
+  #kiosk:not(.has-panel) .k-face svg{grid-column:1;grid-row:1/-1;height:100%;max-height:68vh;justify-self:end}
+  #kiosk:not(.has-panel) .k-say{grid-column:2;grid-row:2}
+  #kiosk:not(.has-panel) .k-tiles{grid-column:2;grid-row:3;margin-top:2vmin}
+  #kiosk:not(.has-panel) .k-rate{grid-column:2;grid-row:4;align-self:start;margin-top:2vmin}
+  #kiosk:not(.has-panel) .k-hearing,#kiosk:not(.has-panel) .k-diag{grid-column:2;grid-row:1;align-self:end}
+  #kiosk:not(.has-panel) .k-diag{grid-row:4;align-self:end}
+}
+
+/* ---- 3D keys of the robot screen ---- */
+#kiosk#kiosk button{--c:#27497a;position:relative;overflow:hidden;border-radius:2.4vmin;text-shadow:0 2px 2px #0007;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--c) 62%,#fff) 0%,var(--c) 46%,color-mix(in srgb,var(--c) 68%,#000) 100%);
+  box-shadow:inset 0 2px 0 #fff6,inset 0 -.5vmin 0 #0004,0 .9vmin 0 color-mix(in srgb,var(--c) 42%,#000),0 1.5vmin 2.2vmin #000a}
+#kiosk#kiosk button:active{transform:translateY(.8vmin);box-shadow:inset 0 .5vmin 1.2vmin #0007,0 .1vmin 0 color-mix(in srgb,var(--c) 42%,#000),0 .4vmin .8vmin #0008}
+#kiosk#kiosk button::before{content:'';position:absolute;inset:3px 6% auto;height:36%;border-radius:999px;background:linear-gradient(#fff4,#fff0);pointer-events:none}
+#kiosk#kiosk button::after{content:'';position:absolute;left:var(--x,50%);top:var(--y,50%);width:12px;height:12px;margin:-6px;border-radius:50%;background:#fff;opacity:0;pointer-events:none}
+#kiosk#kiosk button.fx-pop::after{animation:fx-ripple .45s ease-out}
+#kiosk#kiosk #kMic{--c:#2563eb}#kiosk#kiosk #kMic.on{--c:#7c3aed}
+#kiosk#kiosk #kBook,#kiosk#kiosk .k-tile-find{--c:#0e7490}
+#kiosk#kiosk #kGuide{--c:#15803d}#kiosk#kiosk #kQuiz{--c:#a21caf}#kiosk#kiosk #kHelp{--c:#c2410c}
+#kiosk#kiosk #kNews{--c:#4338ca}#kiosk#kiosk #kInfo{--c:#0369a1}
+#kiosk#kiosk .k-tile-pick{--c:#a16207}
+#kiosk#kiosk .k-stop{--c:#dc2626}
+#kiosk#kiosk .k-close{--c:#64748b}
+#kiosk .k-bottom{padding-bottom:1.4vmin}
+/* icons: raised coins */
+#kiosk#kiosk .k-bottom button span,#kiosk#kiosk .k-tiles button span{display:inline-grid;place-items:center;width:1.55em;height:1.55em;border-radius:50%;line-height:1;
+  background:radial-gradient(circle at 32% 26%,#fff 0,#e2e8f0 38%,#94a3b8 100%);box-shadow:inset 0 -3px 5px #0005,0 .5vmin 0 #0006,0 .8vmin 1.2vmin #0007;text-shadow:0 2px 3px #0006;position:relative;z-index:1}
+#kiosk#kiosk .k-bottom button span{font-size:1.75em;margin-bottom:.12em}
+#kiosk#kiosk .k-tiles button{display:inline-flex;align-items:center;gap:.5em;padding:.55em 1.2em}
+#kiosk#kiosk .k-bottom button.fx-pop span,#kiosk#kiosk .k-tiles button.fx-pop span{animation:fx-spin .55s ease-out}
+#kiosk#kiosk .k-tiles button span{animation:fx-bob 2.6s ease-in-out infinite}
+#kiosk#kiosk .k-rate button{background:none;box-shadow:none;overflow:visible;filter:drop-shadow(0 .6vmin .5vmin #000b);transition:transform .15s}
+#kiosk#kiosk .k-rate button::before,#kiosk#kiosk .k-rate button::after{display:none}
+#kiosk#kiosk .k-rate button:hover{transform:translateY(-.5vmin) scale(1.18)}
+@keyframes fx-ripple{0%{opacity:.55;transform:scale(1)}100%{opacity:0;transform:scale(16)}}
+@keyframes fx-spin{0%{transform:rotateY(0) scale(1)}50%{transform:rotateY(180deg) scale(1.22)}100%{transform:rotateY(360deg) scale(1)}}
+@keyframes fx-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-.14em)}}
+@media(max-height:500px){#kiosk#kiosk .k-bottom button span{font-size:1.25em}}
+@media(prefers-reduced-motion:reduce){#kiosk#kiosk button span,#kiosk#kiosk button::after{animation:none!important}}
+/* fixed robot: no battery, no emergency stop (nothing moves) */
+#kiosk.k-fixed .k-battery{display:none}
+#kiosk.k-fixed .k-bottom{grid-template-columns:repeat(7,1fr)}
+@media(orientation:portrait){#kiosk.k-fixed .k-bottom{grid-template-columns:repeat(4,1fr)}}
+
+/* Home button and offline switch, kept visible in the top bar */
+#kiosk .k-top .k-exit { font-size: 1.3em; }
+#kiosk#kiosk .k-top .k-net[aria-pressed="true"] { --c:#b45309; font-weight: 700; }
+#kiosk .k-top { flex-wrap: wrap; min-width: 0; }   /* narrow screens: wrap instead of overflowing */
+
+/* ---- V2.13: one visual system (night blue, glass, one accent per meaning) ---- */
+#kiosk{background:radial-gradient(circle at 50% 32%,#17386b 0%,#0a1733 46%,#040a18 100%)}
+#kiosk::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.35;background:radial-gradient(#ffffff14 1px,transparent 1.4px) 0 0/5px 5px}
+#kiosk#kiosk button,#kiosk#kiosk #kBook,#kiosk#kiosk #kGuide,#kiosk#kiosk #kHelp,#kiosk#kiosk #kNews,#kiosk#kiosk #kInfo{--c:#1d3557}
+#kiosk#kiosk #kMic{--c:#0e7490}                                              /* cyan: voice and robot */
+#kiosk#kiosk #kMic.on{--c:#0891b2}
+#kiosk#kiosk .k-tile-find,#kiosk#kiosk .k-tile-pick,#kiosk#kiosk #kBook{--c:#b45309}   /* amber: finding a book */
+#kiosk#kiosk #kQuiz{--c:#047857}                                             /* emerald: quiz */
+#kiosk#kiosk .k-stop{--c:#dc2626}
+#kiosk#kiosk .k-close{--c:#475569}
+#kiosk#kiosk button[aria-pressed="true"]{--c:#0e7490}
+#kiosk .k-panel{background:#0f1f3dcc;border-color:#ffffff24;backdrop-filter:blur(10px)}
+#kiosk .k-pill{background:#ffffff0f;border-color:#ffffff24}
+#kiosk .k-pill.live{background:#0e7490;border-color:#67e8f9}
+/* top bar: three zones */
+#kiosk .k-top{display:grid;grid-template-columns:1fr auto 1fr;direction:ltr;position:relative;z-index:5}
+#kiosk .k-zone{display:flex;align-items:center;gap:1.2vmin;min-width:0}
+#kiosk .k-status{justify-content:center}#kiosk .k-nav{justify-content:flex-end}
+#kiosk .k-langs{display:flex;gap:.4em}
+#kiosk .k-drawer{position:absolute;top:calc(100% + 1vmin);right:0;display:flex;flex-wrap:wrap;gap:1.2vmin;justify-content:flex-end;max-width:min(92vw,620px);padding:1.6vmin;border-radius:2vmin;background:#0b1730f5;border:1px solid #ffffff33}
+#kiosk .k-drawer[hidden]{display:none}
+@media(max-width:900px){#kiosk .k-top{grid-template-columns:1fr auto}#kiosk .k-status{grid-row:2;grid-column:1/-1;flex-wrap:wrap}#kiosk .k-nav{grid-row:1;grid-column:2}}
+/* the home screen already has a large "find a book" key */
+#kiosk .k-bottom{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}
+#kiosk.k-athome #kBook{display:none}
+@media(orientation:portrait){#kiosk .k-bottom,#kiosk.k-fixed .k-bottom{grid-template-columns:repeat(4,1fr);grid-auto-flow:row}}
+/* larger opinion keys */
+#kiosk#kiosk .k-rate>button:not(.k-why){font-size:clamp(30px,5.5vmin,56px);min-width:48px;min-height:48px}
+#kiosk#kiosk .k-rate .k-why{font-size:1em;padding:.6em 1em;filter:none;background:#1d3557}
+/* presence */
+#kiosk[data-gaze=left] .eyes{animation:none;transform:translateX(-18px)}
+#kiosk[data-gaze=right] .eyes{animation:none;transform:translateX(18px)}
+#kiosk[data-state=listening] .head{animation:nod 2.4s ease-in-out infinite}
+@keyframes nod{0%,60%,100%{transform:rotate(-4deg) translateY(0)}72%{transform:rotate(-4deg) translateY(10px)}84%{transform:rotate(-4deg) translateY(0)}}
+#kiosk .k-wave{display:flex;gap:.5vmin;height:3.4vmin;align-items:center;visibility:hidden;flex:none}
+#kiosk .k-wave i{width:.8vmin;height:100%;border-radius:1vmin;background:var(--glow);animation:talk .5s ease-in-out infinite alternate}
+#kiosk .k-wave i:nth-child(2n){animation-delay:.18s}#kiosk .k-wave i:nth-child(3n){animation-delay:.31s}
+#kiosk[data-state=listening] .k-wave,#kiosk[data-state=speaking] .k-wave{visibility:visible}
+@media(min-width:900px) and (min-height:480px) and (orientation:landscape){#kiosk:not(.has-panel) .k-wave{grid-column:2;grid-row:1;align-self:end;justify-self:center}}
+@media(prefers-reduced-motion:reduce){#kiosk .k-wave i,#kiosk .head{animation:none!important}}
+/* accessibility */
+#kiosk.k-big .k-say{font-size:clamp(18px,4.4vmin,44px)}
+#kiosk.k-big .k-panel{font-size:clamp(17px,3.6vmin,34px)}
+#kiosk.k-big .k-bottom button{font-size:clamp(14px,2.8vmin,27px)}
+#kiosk.k-big .k-tiles button{font-size:clamp(18px,4vmin,38px)}
+#kiosk.k-contrast{background:#000;--glow:#fde047}
+#kiosk.k-contrast::before{display:none}
+#kiosk#kiosk.k-contrast button{background:#000;border:2px solid #fff;color:#fff;text-shadow:none}
+#kiosk#kiosk.k-contrast button[aria-pressed="true"],#kiosk#kiosk.k-contrast .k-tiles button{background:#fde047;color:#000}
+#kiosk#kiosk.k-contrast .k-stop{background:#b91c1c}
+#kiosk.k-contrast .k-panel,#kiosk.k-contrast .k-pill{background:#000;border-color:#fff}
+#kiosk.k-contrast .k-book{border-color:#fff}#kiosk.k-contrast .k-book small{color:#fff}
+
+/* ---- V2.14: raised hand, glass panels, shelves of a reading room ---- */
+#kiosk .arm{transform-box:view-box;transform-origin:118px 742px;animation:idle-arm 6s ease-in-out infinite}
+#kiosk[data-state=speaking] .arm{animation:wave-arm 1.1s ease-in-out infinite}
+#kiosk[data-state=listening] .arm,#kiosk[data-state=thinking] .arm{animation:idle-arm 3s ease-in-out infinite}
+#kiosk[data-state=stopped] .arm,#kiosk[data-state=error] .arm{animation:none}
+@keyframes idle-arm{0%,100%{transform:rotate(0)}50%{transform:rotate(-2.5deg)}}
+@keyframes wave-arm{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(4deg)}}
+#kiosk .holo rect{fill:#38bdf81a;stroke:#7dd3fc80;stroke-width:3}
+#kiosk .holo path,#kiosk .holo circle{fill:none;stroke:var(--glow);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
+#kiosk .holo{filter:drop-shadow(0 0 10px #38bdf866);animation:breathe 5s ease-in-out infinite}
+/* shelves: faint rows of book spines, drawn in CSS */
+#kiosk::after{content:'';position:absolute;inset:12% 0 18%;pointer-events:none;opacity:.11;z-index:-1;
+  background:repeating-linear-gradient(180deg,transparent 0 13.6vh,#c9a24b 13.6vh 14.2vh),repeating-linear-gradient(90deg,#7f1d1d 0 1.6vmin,transparent 1.6vmin 2vmin,#155e75 2vmin 4.2vmin,transparent 4.2vmin 4.6vmin,#a16207 4.6vmin 5.8vmin,transparent 5.8vmin 6.6vmin,#1e3a8a 6.6vmin 9vmin,transparent 9vmin 9.6vmin)}
+#kiosk.k-contrast::after,#kiosk.k-contrast .holo{display:none}
+@media(prefers-reduced-motion:reduce){#kiosk .arm,#kiosk .holo{animation:none!important}}
+
+/* Who is Abdelkrim Ouanzar */
+#kiosk#kiosk .k-tiles .k-tile-about{--c:#1d3557;background:#1d3557}
+#kiosk .k-portrait{float:inline-end;width:min(34%,220px);border-radius:1.6vmin;margin:0 0 1vmin 1.6vmin;border:2px solid #ffffff55}
+#kiosk .k-panel p{line-height:1.8}
+
+/* V2.20: entries of the heritage corner and short forms */
+#kiosk .k-panel .k-entry{display:block;width:100%;margin:1.2vmin 0;text-align:start}
+#kiosk .k-panel #kWish,#kiosk .k-panel #kWishBy,#kiosk .k-panel #kName,#kiosk .k-panel #kContact{display:block;width:100%;margin:1vmin 0}
+#kiosk .k-panel #kNote{font-weight:700;color:var(--glow)}
+/* four home tiles on a short screen (800x480): compact, so the robot keeps its room */
+@media(max-height:500px){#kiosk#kiosk .k-tiles{gap:6px}#kiosk#kiosk .k-tiles button{font-size:13.5px;padding:.4em .7em}#kiosk#kiosk.k-big .k-tiles button{font-size:16px}}

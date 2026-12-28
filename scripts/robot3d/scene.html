@@ -1,0 +1,130 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:transparent">
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'addons/geometries/RoundedBoxGeometry.js';
+const W=840,H=1308;
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
+renderer.setSize(W,H); renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=.92;
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; document.body.append(renderer.domElement);
+const scene=new THREE.Scene();
+scene.environment=new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),0.04).texture; scene.environmentIntensity=.55;
+const key=new THREE.DirectionalLight(0xfff1e0,2.3); key.position.set(-4,6,7); key.castShadow=true; key.shadow.mapSize.set(2048,2048);
+Object.assign(key.shadow.camera,{left:-5,right:5,top:6,bottom:-6}); key.shadow.radius=6; key.shadow.bias=-.0005; scene.add(key);
+const rim=new THREE.DirectionalLight(0x6db8ff,2.6); rim.position.set(5,3,-4); scene.add(rim);
+const warm=new THREE.DirectionalLight(0xff9a55,.9); warm.position.set(-6,0,-3); scene.add(warm);
+const M=(o)=>new THREE.MeshPhysicalMaterial(o);
+const shell=M({color:0xdfe4ea,roughness:.27,metalness:.08,clearcoat:1,clearcoatRoughness:.12});
+const dark=M({color:0x151a22,roughness:.42,metalness:.75});
+const rubber=M({color:0x0c0f14,roughness:.55,metalness:.25,clearcoat:.4});
+const chrome=M({color:0x9aa6b6,roughness:.22,metalness:1});
+const visor=M({color:0x02040a,roughness:.04,metalness:.55,clearcoat:1,envMapIntensity:1.1});
+const red=M({color:0x9e1b1b,roughness:.55,sheen:.6,sheenColor:0xff8866});
+const gold=M({color:0xc9a24b,roughness:.3,metalness:1});
+const ink=M({color:0x6b6255,roughness:.9});
+const paper=M({color:0xf1e7cc,roughness:.9});
+const head=new THREE.Group(), body=new THREE.Group(); scene.add(head,body);
+function add(g,geo,mat,p=[0,0,0],s=[1,1,1],r=[0,0,0]){const m=new THREE.Mesh(geo,mat);m.position.set(...p);m.scale.set(...s);m.rotation.set(...r);m.castShadow=m.receiveShadow=true;g.add(m);return m;}
+const V=(a)=>new THREE.Vector3(...a);
+function bone(g,a,b,r1,r2,mat){const A=V(a),B=V(b),d=B.clone().sub(A),m=add(g,new THREE.CylinderGeometry(r2,r1,d.length(),40),mat);
+  m.position.copy(A).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(V([0,1,0]),d.normalize());
+  add(g,new THREE.SphereGeometry(r1,32,24),mat,a);add(g,new THREE.SphereGeometry(r2,32,24),mat,b);return m;}
+const S=(r,a=64,b=48)=>new THREE.SphereGeometry(r,a,b);
+/* head */
+const HY=3.0, hs=[1.04,.98,.96];
+add(head,S(1.02,96,72),shell,[0,HY,0],hs);
+// curved glass visor, with a metal bezel
+const vis=(r,w,h,mat)=>add(head,new THREE.SphereGeometry(r,96,64,Math.PI/2-w/2,w,Math.PI/2-h/2+.03,h),mat,[0,HY,0],hs);
+function visorShape(r,a,b,mat){const N=160,R=40,pos=[],idx=[],e=2/3.2,sg=(v)=>Math.sign(v)*Math.pow(Math.abs(v),e);
+  for(let j=0;j<=R;j++)for(let i=0;i<=N;i++){const t=j/R,th=i/N*Math.PI*2,x=a*sg(Math.cos(th))*t,y=b*sg(Math.sin(th))*t-.02;pos.push(x*r,y*r,Math.sqrt(Math.max(0,1-x*x-y*y))*r);}
+  for(let j=0;j<R;j++)for(let i=0;i<N;i++){const p=j*(N+1)+i,q=p+N+1;idx.push(p,q,q+1,p,q+1,p+1);}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
+  const m=add(head,g,mat,[0,HY,0],hs);m.castShadow=false;return m;}
+visorShape(1.026,.84,.66,chrome); visorShape(1.038,.80,.62,visor);
+// crown seam and top sensor
+add(head,new THREE.TorusGeometry(.985,.008,8,120,Math.PI),dark,[0,HY,-.22],[1.035,.978,1]);
+add(head,new THREE.CylinderGeometry(.07,.09,.05,32),chrome,[0,HY+.99,0]);
+for(const s of [-1,1]){
+  add(head,new THREE.CylinderGeometry(.40,.42,.22,64),shell,[s*1.08,HY,0],[1,1,1],[0,0,Math.PI/2]);
+  add(head,new THREE.TorusGeometry(.29,.035,16,64),chrome,[s*1.2,HY,0],[1,1,1],[0,Math.PI/2+s*.0,0]);
+  add(head,new THREE.CylinderGeometry(.25,.25,.06,48),rubber,[s*1.19,HY,0],[1,1,1],[0,0,Math.PI/2]);
+  // turn the ear discs slightly towards the viewer
+}
+/* neck */
+add(body,new THREE.CylinderGeometry(.24,.3,.75,40),dark,[0,1.85,-.05]);
+for(let i=0;i<4;i++) add(body,new THREE.TorusGeometry(.29,.045,14,48),i%2?chrome:rubber,[0,1.66+i*.13,-.05],[1,1,1],[Math.PI/2,0,0]);
+for(const s of [-1,1]) bone(body,[s*.2,1.5,.14],[s*.16,2.1,.1],.035,.035,chrome);
+/* torso */
+const profile=[[0,-.62],[.5,-.6],[.66,-.3],[.82,.2],[1.04,.75],[1.1,1.08],[.98,1.34],[.66,1.5],[.34,1.55],[0,1.55]].map(p=>new THREE.Vector2(...p));
+const curve=new THREE.SplineCurve(profile);
+add(body,new THREE.LatheGeometry(curve.getPoints(80),96),shell,[0,0,0],[1,1,.68]);
+add(body,new THREE.TorusGeometry(.93,.011,8,120),dark,[0,.46,0],[1,.68,1],[Math.PI/2,0,0]);
+// chest reactor
+add(body,new THREE.TorusGeometry(.27,.05,20,64),chrome,[0,.98,.73]);
+add(body,new THREE.CylinderGeometry(.25,.25,.08,64),rubber,[0,.98,.70],[1,1,1],[Math.PI/2,0,0]);
+for(const s of [-1,1]) for(const y of [1.3,.7]) add(body,new THREE.CylinderGeometry(.028,.028,.04,16),chrome,[s*.62,y,.53],[1,1,1],[Math.PI/2,0,s*.5]);
+/* waist + pelvis */
+for(let i=0;i<3;i++) add(body,new THREE.TorusGeometry(.42-i*.02,.075,18,64),i==1?dark:rubber,[0,-.72-i*.14,0],[1,.75,1],[Math.PI/2,0,0]);
+add(body,new THREE.CylinderGeometry(.36,.36,.5,40),dark,[0,-.85,0],[1,1,.75]);
+const lathe=(pts,mat)=>add(body,new THREE.LatheGeometry(new THREE.SplineCurve(pts.slice().reverse().map(p=>new THREE.Vector2(...p))).getPoints(60),96),mat,[0,0,0],[1,1,.78]);
+lathe([[0,-1.06],[.55,-1.1],[.66,-1.3],[.6,-1.5],[.7,-1.85],[.98,-2.2],[1.06,-2.4],[0,-2.42]],shell);
+add(body,new THREE.TorusGeometry(1.03,.085,20,120),rubber,[0,-2.42,0],[1,.78,1],[Math.PI/2,0,0]);
+add(body,new THREE.TorusGeometry(.93,.022,12,120),chrome,[0,-2.13,0],[1,.78,1],[Math.PI/2,0,0]);
+for(const s of [-1,1]) add(body,new THREE.CylinderGeometry(.2,.2,.18,40),rubber,[s*.82,-2.52,.2],[1,1,1],[0,0,Math.PI/2]);
+/* one hand holds the open book, the other is raised: "one moment, I will show you" (own layer, so it can move) */
+const arm=new THREE.Group(); scene.add(arm);
+function shoulder(s){ add(body,S(.45),shell,[s*1.24,1.06,0],[1,1.06,.95]);
+  add(body,new THREE.TorusGeometry(.3,.05,16,48),dark,[s*1.02,1.06,0],[1,1,1],[0,Math.PI/2,0]); }
+shoulder(1); shoulder(-1);
+{ const s=1;
+  bone(body,[s*1.34,.8,.02],[s*1.52,.08,.2],.15,.13,dark);
+  bone(body,[s*1.36,.74,.04],[s*1.5,.2,.18],.245,.2,shell);
+  add(body,S(.21),chrome,[s*1.54,.0,.23]);
+  bone(body,[s*1.5,-.04,.35],[s*1.3,-.16,1.18],.2,.15,shell);
+  add(body,new RoundedBoxGeometry(.24,.5,.2,5,.08),rubber,[s*1.27,-.17,1.34],[1,1,1],[0,-s*.25,0]);
+  for(let i=0;i<4;i++){const y=.02-i*.135;
+    bone(body,[s*1.24,y,1.4],[s*1.08,y,1.62],.062,.056,rubber); add(body,S(.058,20,16),chrome,[s*1.08,y,1.62]);
+    bone(body,[s*1.08,y,1.62],[s*.87,y-.01,1.68],.054,.044,rubber);}
+  bone(body,[s*1.19,.08,1.46],[s*1.03,.34,1.64],.07,.05,rubber);
+}
+bone(body,[-1.36,.8,.02],[-1.66,.28,.3],.15,.13,dark);
+bone(body,[-1.38,.76,.04],[-1.62,.36,.26],.245,.2,shell);
+add(arm,S(.21),chrome,[-1.69,.22,.34]);
+bone(arm,[-1.72,.3,.42],[-1.8,1.12,.75],.19,.14,shell);
+add(arm,new THREE.TorusGeometry(.15,.04,14,40),dark,[-1.805,1.17,.77],[1,1,1],[Math.PI/2,0,0]);
+add(arm,new RoundedBoxGeometry(.42,.44,.2,5,.09),rubber,[-1.82,1.43,.8]);
+bone(arm,[-1.69,1.6,.82],[-1.69,1.9,.84],.064,.056,rubber); add(arm,S(.06,20,16),chrome,[-1.69,1.9,.84]);   // index up
+bone(arm,[-1.69,1.9,.84],[-1.69,2.14,.85],.054,.044,rubber);
+for(let i=1;i<4;i++){const x=-1.69-i*.115;                                                                  // curled fingers
+  bone(arm,[x,1.6,.86],[x,1.71,.98],.056,.052,rubber); add(arm,S(.054,20,16),chrome,[x,1.71,.98]); bone(arm,[x,1.71,.98],[x,1.55,1.02],.05,.042,rubber);}
+bone(arm,[-1.62,1.34,.9],[-1.84,1.52,1.02],.07,.05,rubber);
+/* bow tie and collar */
+for(const s of [-1,1]){
+  add(body,new THREE.ConeGeometry(.19,.34,4),red,[s*.19,1.43,.72],[1,1,.45],[0,0,s*Math.PI/2]);
+  add(body,new RoundedBoxGeometry(.5,.14,.08,3,.03),paper,[s*.27,1.58,.5],[1,1,1],[-.5,s*.25,s*.42]);
+}
+add(body,new RoundedBoxGeometry(.13,.16,.12,3,.04),gold,[0,1.43,.75]);
+/* two piles of books on the floor */
+const teal=M({color:0x0f6b74,roughness:.6}), navy=M({color:0x1e3a8a,roughness:.6}), ochre=M({color:0xa16207,roughness:.6});
+[[-1.62,[red,navy,ochre]],[1.62,[teal,red,navy,ochre]]].forEach(([x,covers])=>covers.forEach((cover,i)=>{
+  const y=-2.54+i*.19, turn=[0,(i%2?-.18:.14),0], w=.86-i*.05;
+  add(body,new RoundedBoxGeometry(w,.17,.62,3,.03),cover,[x,y,.3],[1,1,1],turn);
+  add(body,new RoundedBoxGeometry(w-.09,.1,.63,2,.01),paper,[x+.02,y,.31],[1,1,1],turn);}));
+/* open book */
+const book=new THREE.Group(); body.add(book); book.position.set(.56,-.14,1.3); book.rotation.x=-.16; book.rotation.y=-.12; book.scale.setScalar(.72);
+for(const s of [-1,1]){ const half=new THREE.Group(); half.rotation.y=-s*.16; book.add(half);
+  add(half,new RoundedBoxGeometry(1.02,1.22,.07,4,.03),red,[s*.52,0,0]);
+  for(let i=0;i<5;i++) add(half,new RoundedBoxGeometry(.94,1.17-i*.012,.026,2,.01),paper,[s*(.485+i*.006),.05+i*.006,+.05+i*.012]);
+  for(let k=0;k<9;k++) add(half,new THREE.BoxGeometry(k%4==3?.5:.72,.017,.004),ink,[s*(k%4==3?.41:.52),.4-k*.1,.118]);
+}
+add(book,new THREE.CylinderGeometry(.065,.065,1.22,24),red,[0,0,.0]);
+/* camera */
+const cam=new THREE.PerspectiveCamera(19,W/H,.1,100); cam.position.set(0,1.5,22.2); cam.lookAt(0,.7,0); cam.updateMatrixWorld();
+const px=(a)=>{const v=V(a).project(cam);return [Math.round((v.x+1)/2*W),Math.round((1-v.y)/2*H)]};
+const onHead=(x,y)=>{const r=1.04; const nx=x/(hs[0]*r), ny=(y-HY)/(hs[1]*r); return [x,y,Math.sqrt(Math.max(0,1-nx*nx-ny*ny))*r*hs[2]]};
+window.shot=(part)=>{for(const [n,g] of [['head',head],['body',body],['arm',arm]]) g.visible=part==='all'||part===n;renderer.render(scene,cam);return renderer.domElement.toDataURL('image/webp',.92)};
+window.anchors={eyeL:px(onHead(-.34,3.1)),eyeR:px(onHead(.34,3.1)),eyeTop:px(onHead(-.34,3.29)),eyeSide:px(onHead(-.18,3.1)),
+  mouth:px(onHead(0,2.66)),earL:px([-1.23,HY,0]),earR:px([1.23,HY,0]),core:px([0,.98,.76]),elbow:px([-1.69,.22,.34]),neck:px([0,2.1,0]),floor:px([0,-2.62,0]),base:px([0,-2.13,.73])};
+window.ready=true;
+</script>

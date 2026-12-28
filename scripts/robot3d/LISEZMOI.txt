@@ -1,0 +1,2 @@
+Modele 3D du robot de l ecran (three.js 0.170.0). Regenerer : npm install three@0.170.0 puis python render.py (Playwright).
+Copier robot_head.webp, robot_body.webp et robot_arm.webp dans web/.
