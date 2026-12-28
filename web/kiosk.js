@@ -105,10 +105,9 @@ ${holo(662, 330, 138, 160, '<circle cx="50" cy="40" r="38"/><path d="M50 16V40L6
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text.replace(/[•📖·]/g, ' '));
     u.lang = { ar: 'ar-SA', fr: 'fr-FR', en: 'en-US' }[lang];
-    // Some browser voices are Internet services: offline, only voices installed on the computer are used.
-    const found = speechSynthesis.getVoices().filter(x => !window.slr1Net.offline || x.localService).find(x => x.lang.toLowerCase().startsWith(lang));
-    // Never let a voice of another language read the text: better silent, the text stays on screen.
-    if (!found && (window.slr1Net.offline || speechSynthesis.getVoices().length)) return false;
+    const all = speechSynthesis.getVoices();
+    const found = all.filter(x => !window.slr1Net.offline || x.localService)
+      .find(x => x.lang.toLowerCase().startsWith(lang) || x.lang.toLowerCase().startsWith(lang.slice(0, 2)));
     if (found) u.voice = found;
     u.onstart = () => { speaking = true; state(); };
     u.onend = u.onerror = () => { speaking = false; state(); };
@@ -119,8 +118,8 @@ ${holo(662, 330, 138, 160, '<circle cx="50" cy="40" r="38"/><path d="M50 16V40L6
     if (voice() !== 'IDLE') { if (!window.slr1Narrator?.read(lines.join('\n'))) say.textContent = t('cutvoice'); return; }
     if (!window.speechSynthesis) return;
     const all = speechSynthesis.getVoices();
-    const found = all.filter(x => !window.slr1Net.offline || x.localService).find(x => x.lang.toLowerCase().startsWith(lang));
-    if (!found && (window.slr1Net.offline || all.length)) { say.textContent = t('novoice'); return; }
+    const found = all.filter(x => !window.slr1Net.offline || x.localService)
+      .find(x => x.lang.toLowerCase().startsWith(lang) || x.lang.toLowerCase().startsWith(lang.slice(0, 2)));
     speechSynthesis.cancel();
     // Short pieces: some browsers cut a single long utterance after a few seconds.
     lines.join(' ').match(/[^.!?؟]+[.!?؟]*/g).forEach(piece => {

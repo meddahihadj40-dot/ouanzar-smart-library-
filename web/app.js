@@ -65,15 +65,21 @@
     log.scrollTop = log.scrollHeight;
   }
   const stopSpeaking = () => window.speechSynthesis?.cancel();
+  let voicesReady = false;
+  if (window.speechSynthesis) {
+    const loadVoices = () => { if (speechSynthesis.getVoices().length) voicesReady = true; };
+    loadVoices();
+    speechSynthesis.onvoiceschanged = loadVoices;
+    setTimeout(loadVoices, 800);
+  }
   function speak(text, lang) {
     if (!$('#ttsOn').checked || !window.speechSynthesis) return;
     stopSpeaking();
     const u = new SpeechSynthesisUtterance(text.replace(/[•📖·]/g, ' '));
     u.lang = { ar: 'ar-SA', fr: 'fr-FR', en: 'en-US' }[lang];
     const voices = speechSynthesis.getVoices().filter(x => !window.slr1Net?.offline || x.localService);
-    const v = voices.find(x => x.lang.toLowerCase().startsWith(lang));
+    const v = voices.find(x => x.lang.toLowerCase().startsWith(lang)) || voices.find(x => x.lang.toLowerCase().startsWith(lang.slice(0, 2)));
     if (v) u.voice = v;
-    else if (voices.length || window.slr1Net?.offline) { micState.textContent = `Aucune voix « ${lang} » installée sur cet appareil`; return; }
     speechSynthesis.speak(u);
   }
   async function send() {
