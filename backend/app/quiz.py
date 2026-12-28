@@ -51,13 +51,13 @@ def age_group(value: str) -> str:
 
 
 def bank() -> list:
-    f = config.data_dir() / "quiz.json"
     extra = []
-    if f.exists():
-        try:
-            extra = [(x["ages"], x.get("category", "custom"), x["text"]) for x in json.loads(f.read_text(encoding="utf-8"))]
-        except (ValueError, KeyError, TypeError):
-            pass
+    for f in (config.ROOT / "data" / "quiz.json", config.data_dir() / "quiz.json"):
+        if f.exists():
+            try:
+                extra += [(x["ages"], x.get("category", "custom"), x["text"]) for x in json.loads(f.read_text(encoding="utf-8"))]
+            except (ValueError, KeyError, TypeError):
+                pass
     return BANK + extra
 
 

@@ -8,7 +8,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field, model_validator
 from sqlalchemy import delete, func, select
 from .. import config, vision
-from ..db import Activity, Book, Heritage, Registration, SessionLocal, Wish
+from ..db import Activity, Book, BookRequest, Heritage, Registration, SessionLocal, Wish
 from ..security import audit, limit, require
 
 router = APIRouter(prefix="/api/v2")
@@ -160,6 +160,28 @@ def drop_registration(item_id: int, p: dict = Depends(require("librarian"))):
         db.execute(delete(Registration).where(Registration.id == item_id)); db.commit()
     audit(p["sub"], "registration.delete", str(item_id))
     return {"deleted": item_id}
+
+
+# ---- book reservation queue (anonymous, no personal data) ------------------
+@router.get("/books/{book_id}/reservations")
+def reservations(book_id: int):
+    with SessionLocal() as db:
+        if not db.get(Book, book_id):
+            raise HTTPException(404, "Book not found")
+        n = db.scalar(select(func.count()).select_from(BookRequest).where(BookRequest.book_id == book_id))
+    return {"book_id": book_id, "waiting": n}
+
+
+@router.post("/books/{book_id}/reserve", status_code=201, dependencies=[Depends(limit("reserve", 8))])
+def reserve_book(book_id: int):
+    with SessionLocal() as db:
+        b = db.get(Book, book_id)
+        if not b:
+            raise HTTPException(404, "Book not found")
+        db.add(BookRequest(book_id=book_id))
+        db.commit()
+        n = db.scalar(select(func.count()).select_from(BookRequest).where(BookRequest.book_id == book_id))
+    return {"saved": True, "book_id": book_id, "waiting": n}
 
 
 # ---- heritage corner: written by the library, nothing is pre-filled --------
