@@ -1,5 +1,5 @@
-const CACHE = 'ouanzar-slr1-v1';
-const ASSETS = ['./', './index.html', './app.css', './app.js', './extra.js', './community.js', './fx.js', './about.js', './kiosk.js', './manifest.json', './icons/icon-192.png', './icons/icon-512.png'];
+const CACHE = 'ouanzar-slr1-v2';
+const ASSETS = ['./', './index.html', './app.css', './kiosk.css', './zellige.css', './zellige.png', './app.js', './extra.js', './community.js', './fx.js', './about.js', './kiosk.js', './manifest.json', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));

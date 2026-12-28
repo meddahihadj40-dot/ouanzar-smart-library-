@@ -1,0 +1,55 @@
+/* ---- Zellige decorative border (khatam star tile) ---- */
+.zellige-band {
+  height: 22px;
+  width: 100%;
+  background: #123a6b url("zellige.png") repeat-x center / 22px 22px;
+  box-shadow: 0 2px 0 #d4a017, inset 0 -2px 0 #d4a017;
+  flex: 0 0 auto;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 14px;
+  background: #123a6b url("zellige.png") repeat-x top / 20px 20px;
+  border-bottom: 2px solid #d4a017;
+  z-index: 9999;
+  pointer-events: none;
+}
+body::after {
+  content: "";
+  position: fixed;
+  inset: auto 0 0 0;
+  height: 14px;
+  background: #123a6b url("zellige.png") repeat-x bottom / 20px 20px;
+  border-top: 2px solid #d4a017;
+  z-index: 9999;
+  pointer-events: none;
+}
+
+.container {
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+  border-image: url("zellige.png") 0 30 0 30 repeat;
+  padding-bottom: 1.6rem;
+}
+
+header {
+  padding: 1.1rem 1.2rem;
+  border: 6px solid transparent;
+  border-image: url("zellige.png") 30 round;
+  border-radius: 0;
+  background: linear-gradient(135deg, #0f172acc, #1e293bcc);
+  margin-bottom: 1.5rem;
+}
+
+#kiosk {
+  border: 8px solid transparent;
+  border-image: url("zellige.png") 30 round;
+}
+
+@media (max-width: 600px) {
+  body::before, body::after { height: 10px; background-size: 16px 16px; }
+  .container { border-left-width: 5px; border-right-width: 5px; }
+}
