@@ -37,7 +37,7 @@ try:
         pg.fill("#bookSearch", "تاريخ"); pg.click("#searchBookBtn"); pg.wait_for_selector("#catalogResults .book-row")
         check("V1 catalogue search button", "تاريخ الجزائر" in pg.inner_text("#catalogResults"))
         pg.click("#showSectionsBtn"); pg.wait_for_timeout(400); check("V1 sections button", "HIS" in pg.inner_text("#catalogResults"))
-        pg.click("#testApiBtn"); pg.wait_for_timeout(400); check("V1 API test button", "2.20.0" in pg.inner_text("#apiStatus"))
+        pg.click("#techDrawer summary"); pg.click("#testApiBtn"); pg.wait_for_timeout(400); check("V1 API test button", "2.20.0" in pg.inner_text("#apiStatus"))
         pg.click("[data-tab=chat]")
         pg.fill("#chatInput", "أريد كتابا عن تاريخ الجزائر"); pg.press("#chatInput", "Enter"); pg.wait_for_selector(".msg.assistant")
         check("Arabic chat finds the book", "HIS-001" in pg.inner_text("#chatLog"))

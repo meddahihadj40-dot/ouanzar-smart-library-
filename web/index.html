@@ -77,13 +77,47 @@
       animation: pulse 2s infinite;
     }
     
-    .status-text {
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: #64748b;
-      font-family: monospace;
+    .status-text { display: none; }
+    .public-status {
+      font-size: .85rem;
+      padding: .35rem .8rem;
+      border-radius: 999px;
+      background: #064e3b;
+      border: 1px solid #34d399;
+      color: #d1fae5;
+      font-weight: 700;
     }
+    .mode-crumb {
+      font-size: .85rem;
+      color: #cbd5e1;
+      margin: 0 0 .7rem;
+      display: flex;
+      gap: .5rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .mode-switch {
+      width: auto;
+      display: inline-flex;
+      padding: .5rem .9rem;
+      border-radius: 999px;
+      background: #0e7490;
+      color: #fff;
+      border: 1px solid #67e8f9;
+      font-size: .85rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .tech-drawer {
+      margin-top: 1.2rem;
+      border: 1px solid #334155;
+      border-radius: .7rem;
+      background: #0f172a;
+      padding: .6rem .9rem;
+    }
+    .tech-drawer summary { cursor: pointer; color: #94a3b8; font-size: .85rem; }
+    .tech-drawer .library-card { margin: .6rem 0 0; border: 0; background: transparent; padding: 0; }
+    .tech-drawer input { max-width: 360px; }
     
     @keyframes pulse {
       0%, 100% { opacity: 1; }
@@ -322,10 +356,18 @@
       background: rgba(30, 41, 59, 0.8);
       backdrop-filter: blur(20px);
       border: 1px solid #334155;
-      border-radius: 9999px;
-      padding: 0.5rem;
+      border-radius: 1.2rem;
+      padding: .75rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: .75rem;
+      align-items: center;
+      justify-content: center;
+      max-width: 100%;
       box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
     }
+    .control-panel label { display: inline-flex; gap: .4rem; align-items: center; white-space: nowrap; }
+    .control-panel button { width: auto; display: inline-flex; }
     
     button {
       width: 100%;
@@ -433,7 +475,9 @@
     }
 
 
-    .library-panel{display:grid;grid-template-columns:1.2fr 1fr;gap:1rem;margin-bottom:1.25rem}
+    .library-panel{display:grid;grid-template-columns:1.2fr 1fr;gap:1.4rem;margin-bottom:1.6rem}
+    .library-card{margin:0;padding:1.3rem 1.4rem}
+    .container{padding-top:1.2rem;padding-inline:clamp(.8rem,2vw,2rem)}
     .library-card{background:#1e293b;border:1px solid #334155;border-radius:1rem;padding:1rem}
     .library-card h2{font-size:1rem;color:#93c5fd;margin-bottom:.75rem}
     .library-card p,.library-card label{color:#cbd5e1;font-size:.85rem}
@@ -463,10 +507,13 @@
         <p class="subtitle">SL-R1 · مساعد المكتبة الذكي · Voice, vision & library tools</p>
       </div>
       <div class="status-indicator">
+        <span class="public-status" id="publicStatus">📚 Catalogue local actif · الفهرس المحلي نشط</span>
         <div class="status-dot" id="statusDot"></div>
         <span class="status-text" id="statusText">IDLE</span>
+        <button type="button" class="mode-switch" id="modeKioskBtn">📺 وضع الكيوسك · Mode Kiosque</button>
       </div>
     </header>
+    <div class="mode-crumb">🏛️ مكتبة سعيدة · Saïda › <span id="modeCrumb">القائمة الرئيسية · Console</span></div>
     
     <nav class="tabs" id="tabs" role="tablist">
       <button data-tab="assistant" class="active">🎙️ المساعد · Assistant</button>
@@ -498,14 +545,11 @@
         <div id="catalogResults" class="catalog-results"><p>ابحث في فهرس المكتبة لعرض النتائج.</p></div>
       </div>
       <div class="library-card">
-        <h2>⚙️ إعدادات المكتبة / Library settings</h2>
-        <label for="apiBaseUrl">عنوان خادم المكتبة / Library API URL</label>
-        <input id="apiBaseUrl" value="http://127.0.0.1:8000" placeholder="http://127.0.0.1:8000">
+        <h2>🟢 حالة الخدمة / État du service</h2>
+        <p id="serviceState">📚 Catalogue local actif — recherche, plan, quiz et prêts fonctionnent sans Internet.</p>
         <div class="library-actions">
-          <button id="testApiBtn">اختبار الاتصال / Test API</button>
           <button id="libraryInfoBtn" class="secondary">معلومات المكتبة / Info</button>
         </div>
-        <p id="apiStatus" class="notice">الخادم غير مختبر بعد. شغّل backend أولاً.</p>
         <p><span class="language-tag">العربية</span><span class="language-tag">Français</span><span class="language-tag">English</span></p>
       </div>
     </section>
@@ -559,6 +603,18 @@
     <div class="tab-page" data-page="vision"></div>
     <div class="tab-page" data-page="enrich" id="tab-enrich"></div>
     <div class="tab-page" data-page="admin"></div>
+
+    <details class="tech-drawer" id="techDrawer">
+      <summary>🛠️ Technique · تقني (URL API, test du serveur)</summary>
+      <div class="library-card">
+        <label for="apiBaseUrl">عنوان خادم المكتبة / Library API URL</label>
+        <input id="apiBaseUrl" value="http://127.0.0.1:8000" placeholder="http://127.0.0.1:8000">
+        <div class="library-actions">
+          <button id="testApiBtn">اختبار الاتصال / Test API</button>
+        </div>
+        <p id="apiStatus" class="notice">📚 Catalogue local prêt.</p>
+      </div>
+    </details>
   </div>
   
   <div class="api-key-prompt" id="apiKeyPrompt" style="display:none">
@@ -1197,6 +1253,21 @@
     updateStatus('IDLE');
     updateTools();
     updateTranscriptions();
+    const publicStatus = document.getElementById('publicStatus');
+    const serviceState = document.getElementById('serviceState');
+    const syncPublicStatus = ok => {
+      const offline = window.slr1Net?.offline || ok === false;
+      if (publicStatus) publicStatus.textContent = offline
+        ? '📴 Mode hors-ligne · وضع بدون إنترنت' : '📚 Catalogue local actif · الفهرس المحلي نشط';
+      if (serviceState) serviceState.textContent = offline
+        ? '📴 Mode hors-ligne : recherche, plan, quiz et prêts fonctionnent avec le serveur local.'
+        : '📚 Catalogue local actif — recherche, plan, quiz et prêts fonctionnent sans Internet.';
+    };
+    addEventListener('slr1net', () => syncPublicStatus());
+    addEventListener('slr1mode', () => syncPublicStatus());
+    syncPublicStatus();
+    document.getElementById('modeKioskBtn')?.addEventListener('click', () => document.querySelector('.kiosk-open')?.click());
+    libraryFetch('/health').then(() => syncPublicStatus(true)).catch(() => syncPublicStatus(false));
     
   </script>
   <script src="app.js"></script>

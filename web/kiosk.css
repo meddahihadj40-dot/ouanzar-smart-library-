@@ -154,12 +154,13 @@
 #kiosk .k-pill.live{background:#0e7490;border-color:#67e8f9}
 /* top bar: three zones */
 #kiosk .k-top{display:grid;grid-template-columns:1fr auto 1fr;direction:ltr;position:relative;z-index:5}
-#kiosk .k-zone{display:flex;align-items:center;gap:1.2vmin;min-width:0}
+#kiosk .k-zone{display:flex;align-items:center;gap:1.2vmin;min-width:0;flex-wrap:wrap;row-gap:.6vmin}
 #kiosk .k-status{justify-content:center}#kiosk .k-nav{justify-content:flex-end}
+#kiosk .k-exit{white-space:nowrap}
 #kiosk .k-langs{display:flex;gap:.4em}
 #kiosk .k-drawer{position:absolute;top:calc(100% + 1vmin);right:0;display:flex;flex-wrap:wrap;gap:1.2vmin;justify-content:flex-end;max-width:min(92vw,620px);padding:1.6vmin;border-radius:2vmin;background:#0b1730f5;border:1px solid #ffffff33}
 #kiosk .k-drawer[hidden]{display:none}
-@media(max-width:900px){#kiosk .k-top{grid-template-columns:1fr auto}#kiosk .k-status{grid-row:2;grid-column:1/-1;flex-wrap:wrap}#kiosk .k-nav{grid-row:1;grid-column:2}}
+@media(max-width:1100px){#kiosk .k-top{grid-template-columns:1fr auto}#kiosk .k-status{grid-row:2;grid-column:1/-1;flex-wrap:wrap}#kiosk .k-nav{grid-row:1;grid-column:2}}
 /* the home screen already has a large "find a book" key */
 #kiosk .k-bottom{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}
 #kiosk.k-athome #kBook{display:none}

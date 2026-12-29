@@ -1,4 +1,6 @@
-.tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.75rem}
+.kiosk-open{display:none!important}
+header{margin-bottom:1.1rem}
+.tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.9rem}
 .tabs button{width:auto;padding:.55rem .9rem;font-size:.85rem;border-radius:.6rem;background:#1e293b;color:#cbd5e1;border:1px solid #334155}
 .tabs button.active{background:#2563eb;color:#fff}
 .tab-page{display:none}.tab-page.active{display:block}
