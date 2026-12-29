@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
 from app import config, db  # noqa: E402
 from sqlalchemy import select  # noqa: E402
 
-CREDIT = "Bibliothèque publique OUANZAR ABDELKRIM de Saïda"
+CREDIT = "مكتبة المطالعة العمومية وانزار عبد الكريم بسعيدة"
 
 FICHES = [
     {

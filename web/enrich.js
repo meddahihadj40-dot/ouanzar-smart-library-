@@ -203,7 +203,7 @@
         h('h3', { dir: 'auto' }, title),
         x.image ? h('img', { src: location.origin + '/api/v2/heritage/' + x.id + '/image', alt: '', style: 'max-width:240px;border-radius:8px;display:block;margin:.6rem 0' }) : null,
         h('p', { dir: 'auto', style: 'white-space:pre-line' }, text),
-        x.credit ? h('small', {}, x.credit) : null);
+        x.credit ? h('small', {}, window.slr1Credit?.(x.credit, window.slr1Lang?.get?.() || 'ar') || x.credit) : null);
       box.prepend(panel);
       box.scrollIntoView({ behavior: 'smooth' });
     } catch (e) {}

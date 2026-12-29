@@ -63,6 +63,13 @@
 })();
 
 (() => {
+  const AR_CREDIT = 'مكتبة المطالعة العمومية وانزار عبد الكريم بسعيدة';
+  const FR_CREDIT = 'Bibliothèque publique OUANZAR ABDELKRIM de Saïda';
+  window.slr1Credit = (credit, lang = 'ar') =>
+    credit === AR_CREDIT && lang !== 'ar' ? FR_CREDIT : credit;
+})();
+
+(() => {
   const mode = window.slr1Mode = { local: false, stt: false };
   mode.sync = async (root = '') => {
     try {

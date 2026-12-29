@@ -194,10 +194,10 @@ class HeritageIn(BaseModel):
 
 
 def _picture(item_id: int):
-    bundled = config.ROOT / "web" / "heritage" / f"{item_id}.jpg"
-    if bundled.is_file():
-        return bundled
-    return config.data_dir() / "heritage" / f"{item_id}.jpg"
+    uploaded = config.data_dir() / "heritage" / f"{item_id}.jpg"
+    if uploaded.is_file():
+        return uploaded
+    return config.ROOT / "web" / "heritage" / f"{item_id}.jpg"
 
 
 @router.get("/heritage")
@@ -214,7 +214,7 @@ def add_heritage(body: HeritageIn, p: dict = Depends(require("librarian"))):
         x = Heritage(**{k: v.strip() for k, v in body.model_dump().items()})
         db.add(x); db.commit()
         new_id = x.id
-    _picture(new_id).unlink(missing_ok=True)           # SQLite may reuse a number
+    (config.data_dir() / "heritage" / f"{new_id}.jpg").unlink(missing_ok=True)
     audit(p["sub"], "heritage.create", str(new_id))
     return {"id": new_id}
 
@@ -237,7 +237,7 @@ def drop_heritage_image(item_id: int, p: dict = Depends(require("librarian"))):
     with SessionLocal() as db:
         if not db.get(Heritage, item_id):
             raise HTTPException(404, "Entry not found")
-    _picture(item_id).unlink(missing_ok=True)
+    (config.data_dir() / "heritage" / f"{item_id}.jpg").unlink(missing_ok=True)
     audit(p["sub"], "heritage.image_delete", str(item_id))
     return {"deleted": item_id}
 
@@ -251,8 +251,9 @@ async def heritage_image(item_id: int, image: UploadFile = File(...), p: dict = 
         img = vision.decode_image(await image.read(vision.MAX_BYTES + 1))
     except vision.VisionError as e:
         raise HTTPException(422, str(e))
-    _picture(item_id).parent.mkdir(exist_ok=True)
-    cv2.imencode(".jpg", img)[1].tofile(str(_picture(item_id)))
+    out = config.data_dir() / "heritage" / f"{item_id}.jpg"
+    out.parent.mkdir(exist_ok=True)
+    cv2.imencode(".jpg", img)[1].tofile(str(out))
     return {"saved": True}
 
 
@@ -267,6 +268,6 @@ def heritage_picture(item_id: int):
 def drop_heritage(item_id: int, p: dict = Depends(require("librarian"))):
     with SessionLocal() as db:
         db.execute(delete(Heritage).where(Heritage.id == item_id)); db.commit()
-    _picture(item_id).unlink(missing_ok=True)
+    (config.data_dir() / "heritage" / f"{item_id}.jpg").unlink(missing_ok=True)
     audit(p["sub"], "heritage.delete", str(item_id))
     return {"deleted": item_id}

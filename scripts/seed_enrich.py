@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
 from app import db  # noqa: E402
 from sqlalchemy import select  # noqa: E402
 
-CREDIT = "Bibliothèque publique OUANZAR ABDELKRIM de Saïda"
+CREDIT = "مكتبة المطالعة العمومية وانزار عبد الكريم بسعيدة"
 
 HERITAGE = [
     {
@@ -51,8 +51,8 @@ HERITAGE = [
         "title_ar": "دائرة الحساسنة",
         "title_fr": "Daïra d'El Hassasna",
         "text_ar": "تضم ثلاث بلديات: الحساسنة، عين السخونة، والمعمرة. "
-                   "تقع في الجنوب الشرقي للولاية وتتميز بمناخ شبه جاف وبغطاء نباتي من الإلف والشيح، "
-                   "وبثروات معدنية ومحاجر. بلغ عدد سكانها حوالي 27 505 نسمة سنة 2008.",
+                    "تقع في الجنوب الشرقي للولاية وتتميز بمناخ شبه جاف وبغطاء نباتي من الإلف والشيح، "
+                    "وبمقالع مواد البناء. بلغ عدد سكانها حوالي 27 505 نسمة سنة 2008.",
         "text_fr": "La daïra d'El Hassasna réunit trois communes : El Hassasna, Aïn Sekhouna et Maamora. "
                    "Située au sud-est de la wilaya, elle est marquée par le climat semi-aride, la steppe à alfa "
                    "et les carrières (~27 505 habitants en 2008).",

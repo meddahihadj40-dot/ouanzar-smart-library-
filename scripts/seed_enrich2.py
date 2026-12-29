@@ -7,7 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
 from app import db  # noqa: E402
 from sqlalchemy import select  # noqa: E402
 
-CREDIT = "Bibliothèque publique OUANZAR ABDELKRIM de Saïda"
+CREDIT = "مكتبة المطالعة العمومية وانزار عبد الكريم بسعيدة"
 
 HERITAGE = [
     {
@@ -33,11 +33,10 @@ HERITAGE = [
     {
         "title_ar": "الإذاعة الجهوية لسعيدة",
         "title_fr": "La radio régionale de Saïda",
-        "text_ar": "تبث الإذاعة الجهوية لسعيدة على التردد 101.3 ميغاهرتز، وتُعدّ صوت المنطقة في الإعلام "
-                   "المحلي، تنقل الأخبار والثقافة والتراث والبرامج التربوية بالعربية والفرنسية، "
-                   "وتواكب الأنشطة الثقافية للمكتبة والجامعة.",
-        "text_fr": "La radio régionale de Saïda diffuse sur 101.3 FM. Voix de la wilaya, elle relaie "
-                   "l'actualité locale, la culture, le patrimoine et les programmes éducatifs en arabe et en "
+        "text_ar": "تُعدّ الإذاعة الجهوية لسعيدة صوت المنطقة في الإعلام المحلي، تنقل الأخبار والثقافة "
+                   "والتراث والبرامج التربوية بالعربية والفرنسية، وتواكب الأنشطة الثقافية للمكتبة والجامعة.",
+        "text_fr": "Voix de la wilaya dans l'information locale, la radio régionale de Saïda relaie "
+                   "l'actualité, la culture, le patrimoine et les programmes éducatifs en arabe et en "
                    "français, en accompagnant les activités de la bibliothèque et de l'université.",
     },
     {
@@ -61,34 +60,15 @@ HERITAGE = [
                    "et de rassemblement, ils jouèrent aussi un rôle dans la résistance.",
     },
     {
-        "title_ar": "الساعات الشمسية بسعيدة",
-        "title_fr": "Les cadrans solaires de Saïda",
-        "text_ar": "تحتفظ سعيدة بعدة ساعات شمسية تاريخية تُعدّ شاهداً على اهتمام المدينة بالعلم والفلك "
-                   "والهندسة عبر العصور، وتُثلّم معالم تراثية يمكن للزوار والمهتمين بالتاريخ العلمي "
-                   "التعرّف عليها ضمن جولات المدينة.",
-        "text_fr": "Saïda conserve plusieurs cadrans solaires historiques, témoins de l'intérêt porté aux "
-                   "sciences, à l'astronomie et à l'architecture à travers les époques. Ils constituent un "
-                   "patrimoine scientifique méconnu à découvrir lors des visites de la ville.",
-    },
-    {
         "title_ar": "الفلاحة والتنمية الريفية",
         "title_fr": "Agriculture et développement rural",
-        "text_ar": "تُعدّ الفلاحة ركيزة اقتصاد الولاية: الحبوب والكروم والإلف وتربية الماشية، "
+        "text_ar": "تُعدّ الفلاحة ركيزة اقتصاد الولاية: الحبوب والأشجار المثمرة والخضروات وتربية المواشي، "
                    "مع مشاريع تنمية ريفية واستغلال مياه جوفية. تسهم التعاونيات الفلاحية في توفير "
                    "المنتجات المحلية وتدعم الأمن الغذائي والاقتصاد الريفي.",
-        "text_fr": "L'agriculture est un pilier de l'économie de la wilaya : céréales, vigne, alfa et élevage, "
-                   "appuyés par des projets de développement rural et l'exploitation des nappes souterraines. "
-                   "Les coopératives locales contribuent à l'économie rurale et à la sécurité alimentaire.",
-    },
-    {
-        "title_ar": "الآثار والتماثيل القديمة",
-        "title_fr": "Vestiges archéologiques et statuettes",
-        "text_ar": "عثر في منطقة سعيدة على تماثيل وقطع أثرية تعود إلى العصور القديمة، منها تماثيل برونزية "
-                   "وشواهد على الوجود الروماني (Ad Speluncas). تُذكّر هذه الاكتشافات بعمق التاريخ "
-                   "الإنساني للمنطقة الواقعة بين التل والهضاب العليا.",
-        "text_fr": "Des statuettes en bronze et des vestiges antiques ont été mis au jour dans la région de "
-                   "Saïda, confirmant la présence romaine (Ad Speluncas). Ces découvertes témoignent de la "
-                   "profondeur historique de ce territoire de transition entre le Tell et les Hauts-Plateaux.",
+        "text_fr": "L'agriculture est un pilier de l'économie de la wilaya : céréales, arboriculture, "
+                   "maraîchage et élevage, appuyés par des projets de développement rural et l'exploitation "
+                   "des nappes souterraines. Les coopératives locales contribuent à l'économie rurale et à "
+                   "la sécurité alimentaire.",
     },
 ]
 

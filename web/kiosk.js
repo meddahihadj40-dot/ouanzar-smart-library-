@@ -361,7 +361,8 @@ ${holo(662, 330, 138, 160, '<circle cx="50" cy="40" r="38"/><path d="M50 16V40L6
             if (navigator.share) navigator.share({ title: pick_(x, 'title'), url }).catch(() => {});
             else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => { say.textContent = 'Lien copié'; }).catch(() => {});
           }, 'k-listen'),
-          h('p', { dir: 'auto', style: 'white-space:pre-line' }, pick_(x, 'text')), x.credit ? h('small', { dir: 'auto' }, x.credit) : null);
+          h('p', { dir: 'auto', style: 'white-space:pre-line' }, pick_(x, 'text')),
+          x.credit ? h('small', { dir: 'auto' }, window.slr1Credit?.(x.credit, lang) || x.credit) : null);
       }, 'k-entry')));
     speak(t('treasures'));
   }

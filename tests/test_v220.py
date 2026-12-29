@@ -54,4 +54,5 @@ def test_heritage_starts_empty_and_is_staff_written(client, librarian):
     assert client.post(f"/api/v2/heritage/{i}/image", headers=librarian, files={"image": ("a.webp", png)}).status_code == 200
     assert client.get(f"/api/v2/heritage/{i}/image").headers["content-type"] == "image/jpeg"
     client.delete(f"/api/v2/heritage/{i}", headers=librarian)
-    assert client.get(f"/api/v2/heritage/{i}/image").status_code == 404
+    from app import config
+    assert not (config.data_dir() / "heritage" / f"{i}.jpg").is_file()
