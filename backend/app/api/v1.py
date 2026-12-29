@@ -58,12 +58,11 @@ def info():
 @router.get("/api/library/stats")
 def public_stats():
     from sqlalchemy import func
-    from ..db import Book, Heritage, Section, Activity, Announcement
+    from ..db import Book, Section, Activity, Announcement
     with SessionLocal() as db:
         return {
             "books": db.scalar(select(func.count()).select_from(Book)),
             "sections": db.scalar(select(func.count()).select_from(Section)),
-            "heritage": db.scalar(select(func.count()).select_from(Heritage)),
             "activities": db.scalar(select(func.count()).select_from(Activity)),
             "announcements": db.scalar(select(func.count()).select_from(Announcement)),
             "languages": [r[0] for r in db.execute(select(Book.language).distinct()).all() if r[0]],

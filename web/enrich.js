@@ -85,17 +85,13 @@
 
     async function cacheOffline() {
       try {
-        const [books, heritage] = await Promise.all([
-          api('/api/books/search?limit=100'),
-          api('/api/v2/heritage')
-        ]);
+        const books = await api('/api/books/search?limit=100');
         const payload = {
           saved: new Date().toISOString(),
-          books: books.items || [],
-          heritage: heritage.items || []
+          books: books.items || []
         };
         localStorage.setItem('slr1_offline_data', JSON.stringify(payload));
-        const n = payload.books.length + payload.heritage.length;
+        const n = payload.books.length;
         setMsg(`Hors-ligne prêt : ${n} fiches enregistrées sur cet appareil`);
       } catch (e) { setMsg('Impossible de mettre en cache : ' + e.message); }
     }
@@ -135,7 +131,6 @@
       const s = await api('/api/library/stats');
       statsBox.replaceChildren(
         h('div', { class: 'stat' }, h('b', {}, s.books ?? '—'), h('span', {}, 'Livres / الكتب')),
-        h('div', { class: 'stat' }, h('b', {}, s.heritage ?? '—'), h('span', {}, 'Fiches patrimoine / التراث')),
         h('div', { class: 'stat' }, h('b', {}, s.sections ?? '—'), h('span', {}, 'Rayons / الأقسام')),
         h('div', { class: 'stat' }, h('b', {}, s.activities ?? '—'), h('span', {}, 'Activités / الأنشطة'))
       );
@@ -145,14 +140,11 @@
       let d = null;
       try { d = JSON.parse(localStorage.getItem('slr1_offline_data') || 'null'); } catch (e) {}
       if (!d) { setMsg('Aucun cache : appuyez d’abord sur « Mettre en cache ».'); return; }
-      const books = d.books || [], her = d.heritage || [];
-      setMsg(`Hors-ligne · ${books.length} livres, ${her.length} fiches patrimoine (sauvegardé le ${(d.saved || '').slice(0, 10)})`);
+      const books = d.books || [];
+      setMsg(`Hors-ligne · ${books.length} livres (sauvegardé le ${(d.saved || '').slice(0, 10)})`);
       offlineList.replaceChildren(
         ...books.map(b => h('div', { class: 'book-row', dir: 'auto' },
-          h('strong', {}, b.title), h('small', {}, `${b.author || ''} · ${b.shelf_code || ''}`))),
-        ...her.map(x => h('div', { class: 'book-row', dir: 'auto' },
-          h('strong', {}, '🏛 ' + (window.slr1Lang === 'ar' ? (x.title_ar || x.title_fr) : (x.title_fr || x.title_ar))))
-        )
+          h('strong', {}, b.title), h('small', {}, `${b.author || ''} · ${b.shelf_code || ''}`)))
       );
     }
     offlineBox.append(
@@ -185,31 +177,7 @@
     });
   };
 
-  async function openSharedFiche() {
-    const m = location.hash.match(/fiche=(\d+)/);
-    if (!m) return;
-    const id = m[1];
-    try {
-      const d = await api('/api/v2/heritage');
-      const x = (d.items || []).find(i => String(i.id) === id);
-      if (!x) return;
-      document.querySelector('[data-tab="enrich"]')?.click();
-      const box = document.getElementById('tab-enrich');
-      if (!box) return;
-      const ar = window.slr1Lang?.get?.() === 'ar';
-      const title = ar ? (x.title_ar || x.title_fr) : (x.title_fr || x.title_ar);
-      const text = ar ? (x.text_ar || x.text_fr) : (x.text_fr || x.text_ar);
-      const panel = h('div', { class: 'library-card', style: 'margin-bottom:1rem' },
-        h('h3', { dir: 'auto' }, title),
-        x.image ? h('img', { src: location.origin + '/api/v2/heritage/' + x.id + '/image', alt: '', style: 'max-width:240px;border-radius:8px;display:block;margin:.6rem 0' }) : null,
-        h('p', { dir: 'auto', style: 'white-space:pre-line' }, text),
-        x.credit ? h('small', {}, window.slr1Credit?.(x.credit, window.slr1Lang?.get?.() || 'ar') || x.credit) : null);
-      box.prepend(panel);
-      box.scrollIntoView({ behavior: 'smooth' });
-    } catch (e) {}
-  }
-
-  const start = () => { build(); openSharedFiche(); };
+  const start = () => build();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else setTimeout(start, 300);
   window.slr1Enrich = { build, cacheOffline };

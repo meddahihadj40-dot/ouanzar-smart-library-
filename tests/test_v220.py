@@ -41,18 +41,3 @@ def test_old_registrations_are_purged(client):
         s.add(db.Activity(title_ar="قديم", day=date.today() - timedelta(days=40), capacity=5)); s.commit()
         s.add(db.Registration(activity_id=1, name="abc", contact="1234")); s.commit()
     assert maintenance.purge()["registrations"] == 1
-
-
-def test_heritage_starts_empty_and_is_staff_written(client, librarian):
-    assert client.get("/api/v2/heritage").json()["items"] == []
-    body = {"title_ar": "عنوان", "text_ar": "نص تجريبي"}
-    assert client.post("/api/v2/heritage", json=body).status_code in (401, 403)
-    i = client.post("/api/v2/heritage", json=body, headers=librarian).json()["id"]
-    bad = client.post(f"/api/v2/heritage/{i}/image", headers=librarian, files={"image": ("a.jpg", b"not a picture")})
-    assert bad.status_code == 422
-    png = open("web/ouanzar.webp", "rb").read()
-    assert client.post(f"/api/v2/heritage/{i}/image", headers=librarian, files={"image": ("a.webp", png)}).status_code == 200
-    assert client.get(f"/api/v2/heritage/{i}/image").headers["content-type"] == "image/jpeg"
-    client.delete(f"/api/v2/heritage/{i}", headers=librarian)
-    from app import config
-    assert not (config.data_dir() / "heritage" / f"{i}.jpg").is_file()

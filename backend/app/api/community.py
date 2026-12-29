@@ -1,14 +1,11 @@
-"""V2.20: barcode lookup, book wishes, activity registration and the local heritage corner."""
+"""V2.20: barcode lookup, book wishes and activity registration."""
 from __future__ import annotations
 from datetime import date
 from typing import Optional
-import cv2
-from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
-from fastapi.responses import FileResponse
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field, model_validator
 from sqlalchemy import delete, func, select
-from .. import config, vision
-from ..db import Activity, Book, BookRequest, Heritage, Registration, SessionLocal, Wish
+from ..db import Activity, Book, BookRequest, Registration, SessionLocal, Wish
 from ..security import audit, limit, require
 
 router = APIRouter(prefix="/api/v2")
@@ -182,92 +179,3 @@ def reserve_book(book_id: int):
         db.commit()
         n = db.scalar(select(func.count()).select_from(BookRequest).where(BookRequest.book_id == book_id))
     return {"saved": True, "book_id": book_id, "waiting": n}
-
-
-# ---- heritage corner: written by the library, nothing is pre-filled --------
-class HeritageIn(BaseModel):
-    title_ar: str = Field(min_length=2, max_length=200)
-    title_fr: str = Field(default="", max_length=200)
-    text_ar: str = Field(min_length=2, max_length=4000)
-    text_fr: str = Field(default="", max_length=4000)
-    credit: str = Field(default="", max_length=200)
-
-
-def _picture(item_id: int):
-    uploaded = config.data_dir() / "heritage" / f"{item_id}.jpg"
-    if uploaded.is_file():
-        return uploaded
-    return config.ROOT / "web" / "heritage" / f"{item_id}.jpg"
-
-
-@router.get("/heritage")
-def heritage():
-    with SessionLocal() as db:
-        rows = db.scalars(select(Heritage).order_by(Heritage.id).limit(100))
-        return {"items": [{"id": x.id, "title_ar": x.title_ar, "title_fr": x.title_fr, "text_ar": x.text_ar,
-                           "text_fr": x.text_fr, "credit": x.credit, "image": _picture(x.id).is_file()} for x in rows]}
-
-
-@router.post("/heritage", status_code=201)
-def add_heritage(body: HeritageIn, p: dict = Depends(require("librarian"))):
-    with SessionLocal() as db:
-        x = Heritage(**{k: v.strip() for k, v in body.model_dump().items()})
-        db.add(x); db.commit()
-        new_id = x.id
-    (config.data_dir() / "heritage" / f"{new_id}.jpg").unlink(missing_ok=True)
-    audit(p["sub"], "heritage.create", str(new_id))
-    return {"id": new_id}
-
-
-@router.put("/heritage/{item_id}")
-def update_heritage(item_id: int, body: HeritageIn, p: dict = Depends(require("librarian"))):
-    with SessionLocal() as db:
-        x = db.get(Heritage, item_id)
-        if not x:
-            raise HTTPException(404, "Entry not found")
-        for k, v in body.model_dump().items():
-            setattr(x, k, v.strip())
-        db.commit()
-    audit(p["sub"], "heritage.update", str(item_id))
-    return {"id": item_id}
-
-
-@router.delete("/heritage/{item_id}/image")
-def drop_heritage_image(item_id: int, p: dict = Depends(require("librarian"))):
-    with SessionLocal() as db:
-        if not db.get(Heritage, item_id):
-            raise HTTPException(404, "Entry not found")
-    (config.data_dir() / "heritage" / f"{item_id}.jpg").unlink(missing_ok=True)
-    audit(p["sub"], "heritage.image_delete", str(item_id))
-    return {"deleted": item_id}
-
-
-@router.post("/heritage/{item_id}/image")
-async def heritage_image(item_id: int, image: UploadFile = File(...), p: dict = Depends(require("librarian"))):
-    with SessionLocal() as db:
-        if not db.get(Heritage, item_id):
-            raise HTTPException(404, "Entry not found")
-    try:
-        img = vision.decode_image(await image.read(vision.MAX_BYTES + 1))
-    except vision.VisionError as e:
-        raise HTTPException(422, str(e))
-    out = config.data_dir() / "heritage" / f"{item_id}.jpg"
-    out.parent.mkdir(exist_ok=True)
-    cv2.imencode(".jpg", img)[1].tofile(str(out))
-    return {"saved": True}
-
-
-@router.get("/heritage/{item_id}/image")
-def heritage_picture(item_id: int):
-    if not _picture(item_id).is_file():
-        raise HTTPException(404, "No picture")
-    return FileResponse(_picture(item_id), media_type="image/jpeg")
-
-
-@router.delete("/heritage/{item_id}")
-def drop_heritage(item_id: int, p: dict = Depends(require("librarian"))):
-    with SessionLocal() as db:
-        db.execute(delete(Heritage).where(Heritage.id == item_id)); db.commit()
-    (config.data_dir() / "heritage" / f"{item_id}.jpg").unlink(missing_ok=True)
-    audit(p["sub"], "heritage.delete", str(item_id))
-    return {"deleted": item_id}

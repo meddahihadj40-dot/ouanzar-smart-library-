@@ -19,9 +19,8 @@ self.addEventListener('fetch', e => {
   if (url.origin !== location.origin) return;
 
   if (url.pathname.startsWith('/api/')) {
-    const cacheable = url.pathname === '/api/books/search' || url.pathname === '/api/v2/heritage'
-      || url.pathname === '/api/library/sections' || url.pathname === '/api/library/info'
-      || /^\/api\/v2\/heritage\/\d+\/image$/.test(url.pathname);
+    const cacheable = url.pathname === '/api/books/search'
+      || url.pathname === '/api/library/sections' || url.pathname === '/api/library/info';
     if (!cacheable) return;
     e.respondWith(fetch(req).then(r => {
       if (r.ok) { const copy = r.clone(); caches.open(API_CACHE).then(c => c.put(req, copy)); }
@@ -31,8 +30,6 @@ self.addEventListener('fetch', e => {
       if (hit) return hit;
       if (url.pathname === '/api/books/search')
         return new Response(JSON.stringify({ count: 0, items: [], offline: true }), { headers: { 'Content-Type': 'application/json' } });
-      if (url.pathname === '/api/v2/heritage')
-        return new Response(JSON.stringify({ items: [], offline: true }), { headers: { 'Content-Type': 'application/json' } });
       return new Response('Offline', { status: 503 });
     }));
     return;

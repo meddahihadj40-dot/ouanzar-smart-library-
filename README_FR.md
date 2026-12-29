@@ -150,4 +150,3 @@ La conversation vocale Gemini et la reconnaissance vocale du navigateur. Les ré
 - **Code-barres** : avec un lecteur USB (mode clavier + Entrée), scanner un livre sur l'écran robot affiche sa cote, sa disponibilité et des livres du même rayon. Dans Admin → Prêter, on peut scanner l'ISBN. Il faut que l'ISBN soit saisi dans le catalogue.
 - **Je n'ai pas trouvé mon livre** : sous la recherche. Admin → « Livres demandés » (classés par nombre de demandes).
 - **Inscription aux activités** : Admin → « Activités et inscriptions ». Les visiteurs s'inscrivent depuis « الأنشطة ». Noms visibles par le personnel seulement, effacés 30 jours après l'activité (par la purge).
-- **Trésors de Saïda** : Admin → « كنوز سعيدة » (texte, photo, source). Aucun contenu n'est pré-rempli à part la biographie d'Abdelkrim Ouanzar. Les photos sont dans `data/heritage` : à copier avec `data`.

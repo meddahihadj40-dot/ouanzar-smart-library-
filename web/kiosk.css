@@ -212,7 +212,7 @@
 #kiosk .k-portrait{float:inline-end;width:min(34%,220px);border-radius:1.6vmin;margin:0 0 1vmin 1.6vmin;border:2px solid #ffffff55}
 #kiosk .k-panel p{line-height:1.8}
 
-/* V2.20: entries of the heritage corner and short forms */
+/* V2.20: entries and short forms */
 #kiosk .k-panel .k-entry{display:block;width:100%;margin:1.2vmin 0;text-align:start}
 #kiosk .k-panel #kWish,#kiosk .k-panel #kWishBy,#kiosk .k-panel #kName,#kiosk .k-panel #kContact{display:block;width:100%;margin:1vmin 0}
 #kiosk .k-panel #kNote{font-weight:700;color:var(--glow)}

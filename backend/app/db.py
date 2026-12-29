@@ -177,16 +177,6 @@ class Registration(Base):
     contact: Mapped[str] = mapped_column(String(40))
 
 
-class Heritage(Base):
-    __tablename__ = "heritage"
-    id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    title_ar: Mapped[str] = mapped_column(String(200))
-    title_fr: Mapped[str] = mapped_column(String(200), default="")
-    text_ar: Mapped[str] = mapped_column(Text)
-    text_fr: Mapped[str] = mapped_column(Text, default="")
-    credit: Mapped[str] = mapped_column(String(200), default="")
-
-
 class Setting(Base):
     """Values edited by the staff (library address, opening hours…)."""
     __tablename__ = "settings"
