@@ -209,6 +209,9 @@
 
 /* Who is Abdelkrim Ouanzar */
 #kiosk#kiosk .k-tiles .k-tile-about{--c:#1d3557;background:#1d3557}
+#kiosk#kiosk .k-scan-open{--c:#0f766e}
+#kiosk .k-scan-video{width:min(100%,420px);max-height:46vh;object-fit:contain;border-radius:1.6vmin;background:#020617;display:block;margin:0 auto 1vmin}
+#kiosk .k-scan-result{text-align:center;font-size:clamp(14px,2.6vmin,24px);margin:.6vmin 0;display:grid;gap:.5vmin;justify-items:center}
 #kiosk .k-portrait{float:inline-end;width:min(34%,220px);border-radius:1.6vmin;margin:0 0 1vmin 1.6vmin;border:2px solid #ffffff55}
 #kiosk .k-panel p{line-height:1.8}
 
