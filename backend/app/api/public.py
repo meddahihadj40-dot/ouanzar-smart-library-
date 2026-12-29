@@ -116,6 +116,7 @@ class LibraryCard(BaseModel):
     phone: Optional[str] = Field(default=None, max_length=60)
     services: Optional[str] = Field(default=None, max_length=600)
     robot_fixed: Optional[bool] = None
+    local_mode: Optional[bool] = None
 
 
 class SectionIn(BaseModel):
@@ -131,6 +132,8 @@ def save_card(body: LibraryCard, p: dict = Depends(require("librarian"))):
         for key, value in changes.items():
             if key == "robot_fixed":
                 db.merge(Setting(key="robot.fixed", value="1" if value else "0"))
+            elif key == "local_mode":
+                db.merge(Setting(key="ai.local_only", value="1" if value else "0"))
             else:
                 db.merge(Setting(key="library." + key, value=value.strip()))
         db.commit()

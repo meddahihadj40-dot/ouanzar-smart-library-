@@ -95,7 +95,8 @@ ${holo(662, 330, 138, 160, '<circle cx="50" cy="40" r="38"/><path d="M50 16V40L6
     const d = window.slr1Diag;
     if (!d) { diag.textContent = ''; return; }
     const on = voice() !== 'IDLE';
-    if (flag('slr1_diag')) diag.textContent = on ? `Google : ${d.replies} réponse(s) · son reçu : ${d.audio}` : d.closed ? `Session fermée : ${d.closed}` : '';
+    if (flag('slr1_diag')) diag.textContent = window.slr1Mode?.local ? 'Mode local : aucun appel à Google'
+      : on ? `Google : ${d.replies} réponse(s) · son reçu : ${d.audio}` : d.closed ? `Session fermée : ${d.closed}` : '';
     else diag.textContent = !on && d.closed && !d.closed.startsWith('1000') ? '⚠️ ' + t('cutvoice') : '';      // 1000 = normal end
   }
   setInterval(() => { if (open) { microphone(); diagnostic(); state(); } }, 200);
@@ -223,9 +224,31 @@ ${holo(662, 330, 138, 160, '<circle cx="50" cy="40" r="38"/><path d="M50 16V40L6
         ...books.slice(0, 5).map(b => bookCard(b.title, `${b.author} · ${b.shelf_code} · ${b.availability}`, b.section_code)));
       speak(text_); say.textContent = '';
     };
-    const listen = () => {
+    const listen = async () => {
       if (ear || voice() !== 'IDLE') return;                     // Gemini already owns the microphone
       window.speechSynthesis?.cancel(); speaking = false;
+      if (window.slr1Mode?.local) {
+        if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') { say.textContent = t('typeit'); return; }
+        let stream = null, rec = null;
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          const chunks = [];
+          rec = new MediaRecorder(stream);
+          rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+          const done = new Promise(resolve => { rec.onstop = resolve; });
+          say.textContent = t('listen'); state();
+          rec.start();
+          setTimeout(() => { if (rec.state === 'recording') rec.stop(); }, 8000);
+          await done;
+          const body = new FormData();
+          body.append('audio', new Blob(chunks, { type: rec.mimeType || 'audio/webm' }), 'voice.webm');
+          const r = await api('/api/v2/stt?language=' + lang, { method: 'POST', body });
+          if (r.text) { input.value = r.text; send(); }
+          else say.textContent = t('unheard');
+        } catch (e) { say.textContent = t('unheard'); }
+        finally { if (rec?.state === 'recording') rec.stop(); stream?.getTracks().forEach(x => x.stop()); state(); }
+        return;
+      }
       const r = ear = new SR();
       r.lang = { ar: 'ar-DZ', fr: 'fr-FR', en: 'en-US' }[lang];
       r.onresult = e => { input.value = e.results[0][0].transcript; if (e.results[0].isFinal) { ear = null; send(); } };
@@ -233,10 +256,11 @@ ${holo(662, 330, 138, 160, '<circle cx="50" cy="40" r="38"/><path d="M50 16V40L6
       r.onend = () => { if (ear === r) { ear = null; say.textContent = t('unheard'); state(); } };
       say.textContent = t('listen'); r.start(); state();
     };
+    const canHear = (window.slr1Mode?.local ? window.slr1Mode.stt : !!SR) && !window.slr1Net.offline;
     input.addEventListener('keydown', e => { if (e.key === 'Enter') send(); touch(); });
     show(h('h3', {}, 'ℹ️ ' + t('ask')),
-      h('div', { class: 'k-askline' }, input, button(t('go'), send, 'k-send'), SR && !window.slr1Net.offline ? button('🎤', listen, 'k-ear') : null),
-      window.slr1Net.offline ? h('small', {}, t('offmode')) : SR ? h('small', {}, t('online')) : null, answer,
+      h('div', { class: 'k-askline' }, input, button(t('go'), send, 'k-send'), canHear ? button('🎤', listen, 'k-ear') : null),
+      window.slr1Net.offline ? h('small', {}, t('offmode')) : window.slr1Mode?.local ? h('small', {}, window.slr1Mode.stt ? 'Mode local · reconnaissance vocale locale' : t('offmode')) : SR ? h('small', {}, t('online')) : null, answer,
       h('h3', { dir: 'auto' }, d.name),
       ...[['hours', d.opening_hours], ['address', d.address], ['phone', d.phone], ['services', d.services]]
         .map(([label, value]) => h('div', { class: 'k-book', dir: 'auto' }, h('strong', {}, t(label)), h('small', {}, value))));
@@ -292,7 +316,7 @@ ${holo(662, 330, 138, 160, '<circle cx="50" cy="40" r="38"/><path d="M50 16V40L6
   async function ask(body) {
     busy = true; say.textContent = t('wait'); state();
     try {
-      const r = await api('/api/v2/chat', { json: { language: lang, local_only: window.slr1Net.offline, ...body } });
+      const r = await api('/api/v2/chat', { json: { language: lang, local_only: window.slr1Net.offline || !!window.slr1Mode?.local, ...body } });
       offline = false; return r;
     } catch (e) { offline = true; say.textContent = t('offline') + ' (' + e.message + ')'; return null; }
     finally { busy = false; state(); }
@@ -467,12 +491,17 @@ ${holo(662, 330, 138, 160, '<circle cx="50" cy="40" r="38"/><path d="M50 16V40L6
   }
   const talk = () => {
     deafen(); window.speechSynthesis?.cancel(); speaking = false; touch();
-    if (window.slr1Net.offline) return info().then(() => { say.textContent = t('typeit'); $('#kAsk')?.focus(); speak(t('typeit')); });
+    if (window.slr1Net.offline || window.slr1Mode?.local)
+      return info().then(() => { say.textContent = window.slr1Mode?.local && window.slr1Mode.stt ? '' : t('typeit'); $('#kAsk')?.focus(); if (!(window.slr1Mode?.local && window.slr1Mode.stt)) speak(t('typeit')); });
     $('#controlBtn').click();                                   // Gemini Live: needs Internet
   };
 
   async function loadMode() {
-    try { fixed = window.slr1Fixed = !!(await api('/api/library/info')).robot_fixed; offline = false; } catch (e) { offline = true; }
+    try {
+      const d = await window.slr1Mode.sync();
+      if (d) { fixed = window.slr1Fixed = !!d.robot_fixed; offline = false; }
+      else offline = true;
+    } catch (e) { offline = true; }
     root.classList.toggle('k-fixed', fixed);
     if (fixed) { moving = false; estop = false; }
   }
@@ -495,7 +524,8 @@ ${holo(662, 330, 138, 160, '<circle cx="50" cy="40" r="38"/><path d="M50 16V40L6
   }
   function controls() {
     const key = (icon, label, fn, cls, id) => h('button', { type: 'button', class: cls, id, onclick: () => { touch(); fn(); } }, h('span', {}, icon), label);
-    bottom.replaceChildren(key(window.slr1Net.offline ? '⌨️' : '🎙️', window.slr1Net.offline ? t('write') : t('talk'), talk, 'k-mic', 'kMic'), key('📚', t('book'), findBook, '', 'kBook'), key('🧭', t('guide'), chooseSection, '', 'kGuide'),
+    const voiceKey = window.slr1Net.offline || (window.slr1Mode?.local && !window.slr1Mode.stt) ? ['⌨️', t('write')] : ['🎙️', t('talk')];
+    bottom.replaceChildren(key(voiceKey[0], voiceKey[1], talk, 'k-mic', 'kMic'), key('📚', t('book'), findBook, '', 'kBook'), key('🧭', t('guide'), chooseSection, '', 'kGuide'),
       key('🧠', t('quiz'), quiz, '', 'kQuiz'), key('🙋', t('help'), librarian, '', 'kHelp'), key('📣', t('news'), news, '', 'kNews'), key('ℹ️', t('info'), info, '', 'kInfo'), fixed ? '' : key('🛑', estop ? t('release') : t('stop'), emergency, 'k-stop', 'kStop'));
   }
   const drawer = h('div', { class: 'k-drawer', hidden: 'hidden' });
@@ -551,6 +581,10 @@ ${holo(662, 330, 138, 160, '<circle cx="50" cy="40" r="38"/><path d="M50 16V40L6
   });
   addEventListener('slr1net', () => {
     if (window.slr1Net.offline) { deafen(); if (voice() !== 'IDLE') $('#controlBtn').click(); }   // close any cloud voice session
+    if (open) { header(); controls(); home(); }
+  });
+  addEventListener('slr1mode', () => {
+    if (window.slr1Mode?.local) { deafen(); if (voice() !== 'IDLE') $('#controlBtn').click(); }
     if (open) { header(); controls(); home(); }
   });
   function setLang(c) { lang = c; window.slr1Lang.set(c); root.dir = c === 'ar' ? 'rtl' : 'ltr'; header(); controls(); ratingRow(); homeTiles(); home(); }

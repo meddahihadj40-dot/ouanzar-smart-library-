@@ -1,6 +1,7 @@
 from __future__ import annotations
 from sqlalchemy import select
 from .. import config
+from ..ai.providers import local_ai_mode, local_stt_url
 from ..db import SessionLocal, Setting
 from .base import Agent, AgentInput, AgentOutput, AIUnavailable, Context, pick, say
 
@@ -22,6 +23,8 @@ def library_info() -> dict:
         saved = {r.key: r.value for r in s.scalars(select(Setting))}
     out = {k: saved.get("library." + k) or config.env(var, default) for k, (var, default) in DEFAULTS.items()}
     out["robot_fixed"] = robot_fixed()
+    out["local_mode"] = local_ai_mode()
+    out["local_stt"] = local_stt_url() is not None
     out["notice"] = "Les informations non renseignées par l'établissement restent des valeurs d'attente."
     return out
 

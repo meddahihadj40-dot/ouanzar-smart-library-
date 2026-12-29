@@ -46,10 +46,20 @@
     const mic = flags.mic || voice, cam = flags.cam || voice, bar = $('#privacyBar');
     bar.classList.toggle('live', mic || cam);
     bar.textContent = mic || cam
-      ? `🔴 ${mic ? 'الميكروفون يعمل · Micro actif' : ''} ${cam ? '| الكاميرا تعمل · Caméra active' : ''}${voice ? ' | إرسال إلى Gemini · envoi vers Gemini' : ''}`
+      ? `🔴 ${mic ? 'الميكروفون يعمل · Micro actif' : ''} ${cam ? '| الكاميرا تعمل · Caméra active' : ''}${voice ? (window.slr1Mode?.local ? ' | treated en local' : ' | إرسال إلى Gemini · envoi vers Gemini') : ''}`
       : '🔒 الميكروفون والكاميرا متوقفان · Micro et caméra éteints';
   }
   new MutationObserver(privacy).observe($('#statusText'), { childList: true, characterData: true, subtree: true });
+  addEventListener('slr1mode', () => {
+    const box = $('#localOnly');
+    if (box) { box.checked = !!window.slr1Mode.local; box.disabled = !!window.slr1Mode.local; }
+    const note = $('#micNotice');
+    if (note) note.textContent = window.slr1Mode.local
+      ? (window.slr1Mode.stt ? 'Mode local : l’audio est traité par le serveur vocal local de la bibliothèque, aucun envoi à Google.'
+        : 'Mode local : aucun appel à Google. Aucun moteur vocal local configuré (LOCAL_STT_URL) : écrivez votre question.')
+      : 'La reconnaissance vocale de Chrome/Edge peut envoyer l’audio à un service en ligne. L’historique reste dans cet onglet.';
+    privacy();
+  });
 
   // ---------- chat + voice ----------
   const history = [];
@@ -88,7 +98,7 @@
     input.value = ''; stopSpeaking(); addMsg('user', text);
     const chosen = $('#chatLang').value;
     try {
-      const r = await api('/api/v2/chat', { json: { text, language: chosen || null, local_only: $('#localOnly').checked || !!window.slr1Net?.offline, history } });
+      const r = await api('/api/v2/chat', { json: { text, language: chosen || null, local_only: $('#localOnly').checked || !!window.slr1Mode?.local || !!window.slr1Net?.offline, history } });
       lastLang = r.language;
       history.push({ role: 'user', text }, { role: 'assistant', text: r.reply.slice(0, 1000) });
       history.splice(0, Math.max(0, history.length - 10));
@@ -114,8 +124,43 @@
     recog?.abort(); recog = null; meterStop?.(); meterStop = null;
     flags.mic = false; micState.textContent = 'Micro : arrêté'; privacy();
   }
+  async function localStt() {
+    if (!window.slr1Mode?.stt) {
+      micState.textContent = 'Mode local : aucun moteur vocal local configuré (LOCAL_STT_URL). Écrivez votre question.';
+      return;
+    }
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+      micState.textContent = 'Enregistrement vocal indisponible dans ce navigateur.';
+      return;
+    }
+    let stream = null, rec = null;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const chunks = [];
+      rec = new MediaRecorder(stream);
+      rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+      const done = new Promise(resolve => { rec.onstop = resolve; });
+      flags.mic = true; privacy();
+      micState.textContent = 'Mode local : écoute…';
+      rec.start();
+      setTimeout(() => { if (rec.state === 'recording') rec.stop(); }, 8000);
+      await done;
+      const blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' });
+      const body = new FormData();
+      body.append('audio', blob, 'voice.webm');
+      const r = await api('/api/v2/stt?language=' + encodeURIComponent($('#chatLang').value || lastLang), { method: 'POST', body });
+      if (r.text) { input.value = r.text; send(); }
+      else micState.textContent = 'Aucune parole reconnue';
+    } catch (e) { micState.textContent = 'Reconnaissance locale : ' + e.message; }
+    finally {
+      if (rec?.state === 'recording') rec.stop();
+      stream?.getTracks().forEach(t => t.stop());
+      micOff();
+    }
+  }
   async function micOn() {
     stopSpeaking();                                // barge-in: speaking to the robot interrupts it
+    if (window.slr1Mode?.local) return localStt();
     if ($('#localOnly').checked) { micState.textContent = 'Mode local : reconnaissance vocale désactivée (elle passe par un service en ligne).'; return; }
     if (window.slr1Net?.offline) { micState.textContent = 'Mode hors ligne : écrivez votre question.'; return; }
     if (!SR) { micState.textContent = 'Reconnaissance vocale non disponible dans ce navigateur (utilisez Chrome ou Edge).'; return; }
@@ -142,7 +187,7 @@
     h('div', { class: 'row' }, input, btn('إرسال', send), btn('🎤', micOn, 'secondary'), btn('⏹ مقاطعة', () => { stopSpeaking(); micOff(); }, 'danger'),
       btn('Effacer', () => { history.length = 0; log.replaceChildren(); }, 'secondary')),
     h('div', { class: 'row' }, meter, micState),
-    h('p', { class: 'notice' }, 'La reconnaissance vocale de Chrome/Edge peut envoyer l’audio à un service en ligne. L’historique reste dans cet onglet.')));
+    h('p', { class: 'notice', id: 'micNotice' }, 'La reconnaissance vocale de Chrome/Edge peut envoyer l’audio à un service en ligne. L’historique reste dans cet onglet.')));
 
   // ---------- map ----------
   let mapData = null, route = null, floor = 0, robot = null, obstacleMode = false;
@@ -401,6 +446,7 @@
   }
   window.slr1 = { $, h, card, btn, select, field, page, api, base, report };
   renderAdmin();
+  addEventListener('DOMContentLoaded', () => window.slr1Mode?.sync(base()));
 
   // ---------- tabs ----------
   $('#tabs').addEventListener('click', e => {

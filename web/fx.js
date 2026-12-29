@@ -62,6 +62,22 @@
   addEventListener('offline', changed);
 })();
 
+(() => {
+  const mode = window.slr1Mode = { local: false, stt: false };
+  mode.sync = async (root = '') => {
+    try {
+      const r = await fetch(root + '/api/library/info');
+      if (!r.ok) return null;
+      const d = await r.json();
+      mode.local = !!d.local_mode;
+      mode.stt = !!d.local_stt;
+      dispatchEvent(new CustomEvent('slr1mode', { detail: mode }));
+      return d;
+    } catch (e) { return null; }
+  };
+  mode.sync();
+})();
+
 // One language for everything the robot says: chosen on the robot screen or next to the voice button.
 (() => {
   const all = ['ar', 'fr', 'en'];

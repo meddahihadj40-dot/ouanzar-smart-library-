@@ -195,18 +195,22 @@
     const rows = [['name', 'Nom de la bibliothèque'], ['address', 'Adresse · العنوان'], ['opening_hours', 'Horaires · أوقات العمل'], ['phone', 'Téléphone'], ['services', 'Services · الخدمات']];
     const inputs = Object.fromEntries(rows.map(([k, label]) => [k, h('input', { id: 'lib_' + k, placeholder: label, maxlength: { name: 200, address: 300, opening_hours: 600, phone: 60, services: 600 }[k], dir: 'auto', autocomplete: 'off', style: 'flex:1;min-width:220px' })]));
     const fixedBox = h('input', { type: 'checkbox', id: 'lib_fixed', style: 'width:auto' });
+    const localBox = h('input', { type: 'checkbox', id: 'lib_local_mode', style: 'width:auto' });
     const load = guard(msg, async () => {
       const d = await api('/api/library/info');
       rows.forEach(([k]) => { inputs[k].value = d[k] || ''; });
       fixedBox.checked = d.robot_fixed;
+      localBox.checked = !!d.local_mode;
+      window.slr1Mode?.sync(base());
     });
     const save = guard(msg, async () => {
-      await api('/api/v2/library/info', { method: 'PUT', json: { ...Object.fromEntries(rows.map(([k]) => [k, inputs[k].value])), robot_fixed: fixedBox.checked } });
+      await api('/api/v2/library/info', { method: 'PUT', json: { ...Object.fromEntries(rows.map(([k]) => [k, inputs[k].value])), robot_fixed: fixedBox.checked, local_mode: localBox.checked } });
       msg.textContent = 'Fiche enregistrée'; await load();
     });
     load();
     return card('🏛️ Fiche de la bibliothèque (affichée par le robot)', rows.map(([k, label]) => h('div', { class: 'row' }, label, inputs[k])),
       h('label', { class: 'row' }, fixedBox, 'Robot fixe (à l’accueil, sans déplacement)'),
+      h('label', { class: 'row' }, localBox, '🔒 Mode local : aucun appel à Google (chat via Ollama/local, voix Gemini désactivée)'),
       h('div', { class: 'row' }, btn('💾 Enregistrer la fiche', save)), msg);
   }
 

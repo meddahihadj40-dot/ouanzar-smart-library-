@@ -124,6 +124,24 @@ class Gemini:
         return {"token": data["name"], "model": self.live_model}
 
 
+def local_ai_mode() -> bool:
+    """Persistent local-only mode chosen by staff; defaults to PRIVACY_LOCAL_ONLY."""
+    from ..db import SessionLocal, Setting
+    with SessionLocal() as s:
+        row = s.get(Setting, "ai.local_only")
+    return row.value == "1" if row else config.env_bool("PRIVACY_LOCAL_ONLY")
+
+
+def local_stt_url() -> str | None:
+    """Only a loopback speech-to-text engine is allowed; nothing is sent to a remote host."""
+    from urllib.parse import urlparse
+    url = config.env("LOCAL_STT_URL").strip().rstrip("/")
+    if not url:
+        return None
+    host = urlparse(url).hostname
+    return url if host in ("127.0.0.1", "localhost", "::1") else None
+
+
 class Router:
     """Order depends on the task; privacy mode never leaves the machine."""
     def __init__(self, local: Ollama | None = None, cloud: Gemini | None = None):
@@ -132,7 +150,7 @@ class Router:
 
     def generate(self, system: str, prompt: str, complex_task: bool = False, private: bool = False) -> tuple[str, str]:
         order = [self.cloud, self.local] if complex_task else [self.local, self.cloud]
-        if private or config.env_bool("PRIVACY_LOCAL_ONLY"):
+        if private or local_ai_mode() or config.env_bool("PRIVACY_LOCAL_ONLY"):
             order = [self.local]
         errors = []
         for p in order:
@@ -150,6 +168,8 @@ class Router:
                 "cloud": {"configured": self.cloud.configured(), "available": cloud, "model": self.cloud.model},
                 "mode": "hybrid" if local and cloud else "cloud" if cloud else "local" if local else "basic",
                 "privacy_local_only": config.env_bool("PRIVACY_LOCAL_ONLY"),
+                "local_mode": local_ai_mode(),
+                "local_stt": local_stt_url() is not None,
             }
             self._at = time.monotonic()
         return self._health

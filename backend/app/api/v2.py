@@ -1,12 +1,13 @@
 """Brain, AI status, recommendations, map, vision and reader endpoints."""
 from __future__ import annotations
 from typing import Optional
+import httpx
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from .. import libmap, quiz, recommend, vision
 from ..agents.base import Context
-from ..ai.providers import AIUnavailable, router as ai_router
+from ..ai.providers import AIUnavailable, local_ai_mode, local_stt_url, router as ai_router
 from ..brain import Brain
 from ..db import Loan, Reader, SessionLocal
 from ..security import audit, limit, make_token, principal, require, verify_password
@@ -57,12 +58,38 @@ def ai_status():
 @router.post("/api/v2/ai/live-token", dependencies=[Depends(limit("token", 5))])
 def live_token(p: dict = Depends(require("librarian"))):
     """Staff opens the voice session on the kiosk; the API key stays on the server."""
+    if local_ai_mode():
+        raise HTTPException(403, "Mode local : l'assistant vocal Gemini est désactivé")
     try:
         r = ai_router.cloud.live_token()
     except AIUnavailable as e:
         raise HTTPException(503, str(e))
     audit(p["sub"], "ai.live_token")
     return r
+
+
+@router.post("/api/v2/stt", dependencies=[Depends(limit("stt", 30))])
+async def stt(audio: UploadFile = File(...), language: str = Query(default="ar", pattern="^(ar|fr|en)$")):
+    """Local-only speech-to-text bridge; never forwards audio to a remote host."""
+    url = local_stt_url()
+    if not url:
+        raise HTTPException(503, "Aucun moteur vocal local configuré (LOCAL_STT_URL)")
+    data = await audio.read(4 * 1024 * 1024 + 1)
+    if not data:
+        raise HTTPException(422, "empty audio")
+    if len(data) > 4 * 1024 * 1024:
+        raise HTTPException(413, "audio too large")
+    try:
+        with httpx.Client(timeout=30, trust_env=False) as c:
+            r = c.post(url, params={"language": language}, content=data,
+                       headers={"Content-Type": audio.content_type or "audio/webm"})
+        r.raise_for_status()
+        text = str(r.json().get("text", "")).strip()
+    except (httpx.HTTPError, ValueError) as e:
+        raise HTTPException(503, f"moteur vocal local indisponible : {type(e).__name__}")
+    if not text:
+        raise HTTPException(422, "no transcript")
+    return {"text": text[:1000], "language": language, "provider": "local"}
 
 
 @router.get("/api/v2/recommend")

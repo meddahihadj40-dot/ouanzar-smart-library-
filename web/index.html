@@ -851,6 +851,10 @@
     };
 
     async function startSession() {
+      if (window.slr1Mode?.local) {
+        elements.catalogResults.textContent = 'Mode local : l’assistant vocal Gemini est désactivé. Posez votre question au clavier ou avec le micro local.';
+        return;
+      }
       if (window.slr1Net?.offline) {
         elements.catalogResults.textContent = 'وضع بدون إنترنت: المساعد الصوتي Gemini متوقف · Mode hors ligne : l’assistant vocal Gemini est désactivé.';
         return;
@@ -1108,6 +1112,13 @@
       updateStatus('IDLE');
     }
     
+    addEventListener('slr1mode', () => {
+      const local = !!window.slr1Mode?.local;
+      elements.controlBtn.style.display = local ? 'none' : '';
+      if (local && state.status !== 'IDLE') stopSession();
+    });
+    elements.controlBtn.style.display = window.slr1Mode?.local ? 'none' : '';
+
     // Contrôles
     elements.controlBtn.addEventListener('click', async () => {
       if (state.status === 'IDLE' || state.status === 'ERROR') {
