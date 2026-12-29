@@ -209,7 +209,17 @@
 
 /* Who is Abdelkrim Ouanzar */
 #kiosk#kiosk .k-tiles .k-tile-about{--c:#1d3557;background:#1d3557}
-#kiosk#kiosk .k-scan-open{--c:#0f766e}
+#kiosk#kiosk .k-scan-open,#kiosk#kiosk .k-assistedb{--c:#0f766e}
+#kiosk#kiosk .k-youthb{--c:#a16207}
+#kiosk#kiosk .k-silentb{--c:#475569}
+#kiosk#kiosk .k-reserve{--c:#0e7490}
+#kiosk .k-service{font-size:.85em;opacity:.9}
+#kiosk .k-ticker{font-size:clamp(11px,2vmin,18px);color:#fde68a;text-align:center;min-height:1.2em}
+#kiosk .k-say.k-caption{animation:k-caption .9s ease-out}
+@keyframes k-caption{0%{box-shadow:0 0 0 0 #38bdf8aa}50%{box-shadow:0 0 0 .8vmin #38bdf866}100%{box-shadow:0 0 0 0 #38bdf800}}
+#kiosk .k-steps{font-size:clamp(12px,2.2vmin,20px);color:#a7f3d0;letter-spacing:.04em}
+#kiosk .k-loans{display:grid;gap:.6vmin;max-height:40vh;overflow:auto}
+#kiosk .k-assisted-out{min-height:1.4em;font-size:clamp(12px,2.2vmin,20px);text-align:center}
 #kiosk .k-scan-video{width:min(100%,420px);max-height:46vh;object-fit:contain;border-radius:1.6vmin;background:#020617;display:block;margin:0 auto 1vmin}
 #kiosk .k-scan-result{text-align:center;font-size:clamp(14px,2.6vmin,24px);margin:.6vmin 0;display:grid;gap:.5vmin;justify-items:center}
 #kiosk .k-portrait{float:inline-end;width:min(34%,220px);border-radius:1.6vmin;margin:0 0 1vmin 1.6vmin;border:2px solid #ffffff55}
