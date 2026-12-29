@@ -1,12 +1,14 @@
 """V2.3/2.4: library card, announcements shown on the robot screen, and anonymous one-touch visitor feedback."""
 from __future__ import annotations
 from datetime import date
+from pathlib import Path
 from typing import Optional
+import json
 import cv2
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import func, select
-from .. import report
+from .. import config, report
 from ..agents.library import library_info
 from ..db import Announcement, Book, Feedback, FeedbackReason, Section, SessionLocal, Setting
 from ..security import audit, limit, require
@@ -176,3 +178,25 @@ def save_section(body: SectionIn, p: dict = Depends(require("librarian"))):
         db.commit()
     audit(p["sub"], "section.save", code)
     return {"code": code, "name": body.name.strip(), "created": created}
+
+
+@router.get("/stories")
+def stories():
+    """Verified short stories written by the library in data/stories.json, or the library card itself."""
+    path = config.data_dir() / "stories.json"
+    if path.is_file():
+        try:
+            rows = json.loads(path.read_text(encoding="utf-8-sig"))
+            if isinstance(rows, list):
+                return {"items": [{k: str(x.get(k, ""))[:4000] for k in
+                                   ("title_ar", "title_fr", "text_ar", "text_fr", "credit")}
+                                  for x in rows[:10] if isinstance(x, dict) and x.get("text_ar")]}
+        except (ValueError, OSError):
+            pass
+    i = library_info()
+    return {"items": [{
+        "title_ar": i["name"], "title_fr": i["name"],
+        "text_ar": f"{i['name']}. {i['address']}. {i['opening_hours']}. {i['services']}.",
+        "text_fr": f"{i['name']}. {i['address']}. {i['opening_hours']}. {i['services']}.",
+        "credit": "مكتبة المطالعة العمومية وانزار عبد الكريم بسعيدة",
+    }]}
