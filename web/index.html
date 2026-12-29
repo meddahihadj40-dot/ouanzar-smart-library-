@@ -798,7 +798,19 @@
           if (r.status === 'route_only') window.dispatchEvent(new CustomEvent('slr1:route', { detail: r.section_code }));
           return {status:'accepted', ...r};
         }
-        if (fc.name === 'readBookBarcode') return {status:'info', message:'Ask the visitor to open the Vision tab to scan the barcode with the camera.'};
+        if (fc.name === 'readBookBarcode') {
+          const code = String(args.barcode || '').trim();
+          window.dispatchEvent(new CustomEvent('slr1:scan', { detail: code }));
+          if (code.replace(/\D/g, '').length >= 8) {
+            try {
+              const r = await getJson(`/api/v2/scan?code=${encodeURIComponent(code)}`);
+              return {status:'success', book:r.book, similar:r.similar || [], message:`Livre trouvé : ${r.book.title}`};
+            } catch (error) {
+              return {status:'info', message:'Code inconnu du catalogue. La caméra est ouverte sur l’écran du robot pour réessayer.'};
+            }
+          }
+          return {status:'success', camera:true, message:'La caméra de lecture des codes-barres est ouverte sur l’écran du robot ; présentez le code-barres du livre ou l’étiquette du rayon.'};
+        }
         if (fc.name === 'manageInventory') return {status:'info', message:'Inventory is recorded by library staff in the Administration tab.'};
       } catch (error) {
         console.error('Library tool error:', error);
@@ -1038,7 +1050,7 @@
                 { name:'startQuiz', behavior:'BLOCKING', description:'Get a sample cultural quiz question for a visitor.', parameters:{type:'OBJECT',properties:{age_group:{type:'STRING',description:'Age group: children, teens, adults or general'}},required:[]} },
                 { name:'callLibrarian', behavior:'BLOCKING', description:'Create a request for a librarian to assist the visitor.', parameters:{type:'OBJECT',properties:{reason:{type:'STRING',description:'Reason for requesting assistance'}},required:['reason']} },
                 { name:'navigateToSection', behavior:'BLOCKING', description:'Request the robot navigation system to go to a library section. In this software-only version it records a simulated request; never claim the robot physically moved.', parameters:{type:'OBJECT',properties:{section:{type:'STRING',description:'Exact section name or code'}},required:['section']} },
-                { name:'readBookBarcode', behavior:'BLOCKING', description:'Handle a book barcode/ISBN lookup request.', parameters:{type:'OBJECT',properties:{barcode:{type:'STRING',description:'Barcode or ISBN'}},required:['barcode']} },
+                { name:'readBookBarcode', behavior:'BLOCKING', description:'Look up a book barcode/ISBN, or open the robot camera to scan a barcode or shelf label when no code is given.', parameters:{type:'OBJECT',properties:{barcode:{type:'STRING',description:'Barcode or ISBN, if already known'}}} },
                 { name:'manageInventory', behavior:'BLOCKING', description:'Request an inventory scan workflow for a library section.', parameters:{type:'OBJECT',properties:{section:{type:'STRING',description:'Section code'}},required:['section']} },
                 {
                   name: 'setAlarm', behavior: 'BLOCKING',

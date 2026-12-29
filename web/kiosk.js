@@ -482,6 +482,12 @@ ${holo(662, 330, 138, 160, '<circle cx="50" cy="40" r="38"/><path d="M50 16V40L6
     } catch (e) { say.textContent = e.message; }
   }
   window.addEventListener('slr1:route', e => { if (open) showWay(e.detail, false); });
+  window.addEventListener('slr1:scan', e => {
+    if (!open) return;
+    const code = e.detail && String(e.detail).trim();
+    if (code && code.replace(/\D/g, '').length >= 8) scanned(code);
+    else vision();
+  });
   async function guide(code) {
     const accessible = !!$('#kAcc')?.checked;
     if (fixed) return showWay(code, accessible);
