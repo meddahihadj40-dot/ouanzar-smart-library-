@@ -53,23 +53,41 @@
     const msg = h('p', { class: 'notice', id: 'herMsg' }), list = h('div', {});
     const ar = input('herAr', 'العنوان'), fr = input('herFr', 'Titre en français'), textAr = area('herTextAr', 'النص بالعربية'),
       textFr = area('herTextFr', 'Texte en français'), credit = input('herCredit', 'Source / crédit photo'),
-      photo = h('input', { type: 'file', accept: 'image/*', id: 'herPhoto' });
+      photo = h('input', { type: 'file', accept: 'image/*', id: 'herPhoto' }), removePhoto = btn('Retirer la photo', guard(msg, async () => {
+        await api('/api/v2/heritage/' + editing + '/image', { method: 'DELETE' }); await load(); msg.textContent = 'Photo retirée';
+      }), 'secondary');
+    let editing = null;
+    const clear = () => {
+      editing = null;
+      ar.value = fr.value = textAr.value = textFr.value = credit.value = photo.value = '';
+      removePhoto.style.display = 'none';
+    };
     const load = guard(msg, async () => {
       const d = await api('/api/v2/heritage');
-      list.replaceChildren(...d.items.map(x => line(`${x.image ? '🖼️ ' : ''}${x.title_ar}`, btn('Supprimer', guard(msg, async () => {
-        if (!confirm('Supprimer cette fiche ?')) return;
-        await api('/api/v2/heritage/' + x.id, { method: 'DELETE' }); await load();
-      }), 'secondary'))));
+      list.replaceChildren(...d.items.map(x => line(`${x.image ? '🖼️ ' : ''}${x.title_ar}`,
+        btn('✏️ Modifier', () => {
+          editing = x.id; ar.value = x.title_ar; fr.value = x.title_fr || '';
+          textAr.value = x.text_ar; textFr.value = x.text_fr || ''; credit.value = x.credit || '';
+          removePhoto.style.display = x.image ? '' : 'none';
+          msg.textContent = 'Modification de la fiche n° ' + x.id;
+        }, 'secondary'),
+        btn('Supprimer', guard(msg, async () => {
+          if (!confirm('Supprimer cette fiche ?')) return;
+          await api('/api/v2/heritage/' + x.id, { method: 'DELETE' }); await load();
+        }), 'secondary'))));
     });
     const save = guard(msg, async () => {
       if (ar.value.trim().length < 2 || textAr.value.trim().length < 2) throw new Error('Le titre et le texte en arabe sont obligatoires.');
-      const r = await api('/api/v2/heritage', { json: { title_ar: ar.value, title_fr: fr.value, text_ar: textAr.value, text_fr: textFr.value, credit: credit.value } });
-      if (photo.files[0]) { const f = new FormData(); f.append('image', photo.files[0]); await api(`/api/v2/heritage/${r.id}/image`, { body: f }); }
-      ar.value = fr.value = textAr.value = textFr.value = credit.value = photo.value = ''; await load(); msg.textContent = 'Fiche publiée';
+      const payload = { title_ar: ar.value, title_fr: fr.value, text_ar: textAr.value, text_fr: textFr.value, credit: credit.value };
+      const wasEditing = !!editing;
+      const id = editing || (await api('/api/v2/heritage', { json: payload })).id;
+      if (wasEditing) await api('/api/v2/heritage/' + id, { method: 'PUT', json: payload });
+      if (photo.files[0]) { const f = new FormData(); f.append('image', photo.files[0]); await api(`/api/v2/heritage/${id}/image`, { body: f }); }
+      clear(); await load(); msg.textContent = wasEditing ? 'Fiche mise à jour' : 'Fiche publiée';
     });
-    load();
+    clear(); load();
     return card('🏺 كنوز سعيدة · Trésors de Saïda', h('p', { class: 'notice' }, 'Publiez uniquement des textes vérifiés et des photos dont vous avez le droit.'),
-      h('div', { class: 'row' }, ar, fr), textAr, textFr, h('div', { class: 'row' }, credit, photo, btn('Publier la fiche', save)), list, msg);
+      h('div', { class: 'row' }, ar, fr), textAr, textFr, h('div', { class: 'row' }, credit, photo, removePhoto, btn('Publier la fiche', save)), list, msg);
   }
 
   const earlier = window.slr1.adminExtra;

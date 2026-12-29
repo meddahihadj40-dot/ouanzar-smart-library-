@@ -84,14 +84,17 @@ FICHES = [
     {
         "title_ar": "الاقتصاد والموارد",
         "title_fr": "Économie et ressources",
-        "text_ar": "يعتمد اقتصاد الولاية على الفلاحة (الحبوب، الكروم، الإلف) وتربية الماشية والخيول، "
-                   "حيث تُعرف سعيدة بمربط الخيول التاريخي في الشوشاوة. وتُستغل الثروات المعدنية والمحاجر، "
-                   "خاصة الفوسفات قرب جبل أونك، إلى جانب الصناعات التحويلية الصغيرة والحِرف التقليدية "
-                   "والخدمات والتجارة المرتبطة بالجامعة والإدارة.",
-        "text_fr": "L'économie de la wilaya repose sur l'agriculture (céréales, vigne, alfa), l'élevage ovin et "
-                   "équin — la ville est célèbre pour son haras historique de Chaouchaoua — ainsi que sur "
-                   "l'exploitation minière (phosphate du Djebel Onk) et les carrières. S'y ajoutent les "
-                   "petites industries, l'artisanat, les services et le dynamisme universitaire et administratif.",
+        "text_ar": "يعتمد اقتصاد ولاية سعيدة أساسًا على الفلاحة (الحبوب، الأشجار المثمرة، والخضروات) "
+                   "وتربية المواشي والخيول، حيث تشتهر الولاية بمربط الخيول التاريخي بشوشاوة. كما تتوفر "
+                   "على بعض المواد الأولية ومقالع مواد البناء (كالإسمنت والجير والحصى)، إلى جانب "
+                   "الصناعات التحويلية الخفيفة والحرف التقليدية والخدمات والتجارة المرتبطة بالجامعة والإدارة.",
+        "text_fr": "L'économie de la wilaya de Saïda repose principalement sur l'agriculture (céréales, "
+                   "arboriculture et maraîchage) et l'élevage (ovins, bovins et chevaux), la région étant "
+                   "réputée pour son haras historique de Chaouchaoua. Elle dispose de matières premières "
+                   "locales et de carrières de matériaux de construction (ciment, chaux, granulats), "
+                   "auxquelles s'ajoutent les industries de transformation légères, l'artisanat, les "
+                   "services et le commerce liés à l'université et à l'administration.",
+        "credit": "مكتبة المطالعة العمومية وانزار عبد الكريم بسعيدة",
     },
     {
         "title_ar": "الجامعة والتعليم",
@@ -152,13 +155,13 @@ BOOKS = [
         "title": "Économie et ressources naturelles de la wilaya de Saïda",
         "author": "Agence de développement rural",
         "isbn": "SAIDA-20-004",
-        "subject": "Agriculture, alfa, élevage équin, phosphate du Djebel Onk",
+        "subject": "Agriculture, matériaux de construction, élevage équin, Chaouchaoua",
         "language": "fr",
         "publisher": "Wilaya de Saïda",
         "shelf_code": "SAID-004",
         "availability": "Disponible",
         "section_code": "SAID",
-        "keywords": "saïda, économie, alfa, chevaux, djebel onk, phosphate",
+        "keywords": "saïda, économie, ciment, chaux, granulats, chevaux, chaouchaoua",
         "audience": "adult",
     },
     {
@@ -179,13 +182,17 @@ BOOKS = [
 
 def main() -> int:
     db.init_db()
-    added_h, added_b = 0, 0
+    added_h, added_b, fixed_h, fixed_b = 0, 0, 0, 0
     with db.SessionLocal() as s:
         for f in FICHES:
-            exists = s.scalar(select(db.Heritage.id).where(db.Heritage.title_fr == f["title_fr"]))
-            if not exists:
-                s.add(db.Heritage(**{**f, "credit": CREDIT}))
+            row = s.scalar(select(db.Heritage).where(db.Heritage.title_fr == f["title_fr"]))
+            if not row:
+                s.add(db.Heritage(**{**f, "credit": f.get("credit", CREDIT)}))
                 added_h += 1
+            elif "Djebel Onk" in (row.text_fr or "") or "جبل أونك" in (row.text_ar or ""):
+                row.text_ar, row.text_fr = f["text_ar"], f["text_fr"]
+                row.credit = f.get("credit", row.credit)
+                fixed_h += 1
         sa = s.scalar(select(db.Section).where(db.Section.code == "SAID"))
         if not sa:
             sa = db.Section(code="SAID", name="السعيد / Saïda — Patrimoine local",
@@ -193,13 +200,17 @@ def main() -> int:
             s.add(sa)
             s.flush()
         for b in BOOKS:
-            exists = s.scalar(select(db.Book.id).where(db.Book.isbn == b["isbn"]))
-            if not exists:
+            row = s.scalar(select(db.Book).where(db.Book.isbn == b["isbn"]))
+            if not row:
                 data = {k: v for k, v in b.items() if k != "section_code"}
                 s.add(db.Book(**data, section_id=sa.id))
                 added_b += 1
+            elif "Djebel Onk" in (row.subject or "") or "djebel onk" in (row.keywords or ""):
+                row.subject, row.keywords = b["subject"], b["keywords"]
+                fixed_b += 1
         s.commit()
-    print(f"OK: {added_h} fiches patrimoine, {added_b} fiches catalogue ajoutées (total {len(FICHES)}/{len(BOOKS)})")
+    print(f"OK: {added_h} fiches patrimoine, {added_b} fiches catalogue ajoutées, "
+          f"{fixed_h}/{fixed_b} corrigées (total {len(FICHES)}/{len(BOOKS)})")
     return 0
 
 

@@ -219,6 +219,29 @@ def add_heritage(body: HeritageIn, p: dict = Depends(require("librarian"))):
     return {"id": new_id}
 
 
+@router.put("/heritage/{item_id}")
+def update_heritage(item_id: int, body: HeritageIn, p: dict = Depends(require("librarian"))):
+    with SessionLocal() as db:
+        x = db.get(Heritage, item_id)
+        if not x:
+            raise HTTPException(404, "Entry not found")
+        for k, v in body.model_dump().items():
+            setattr(x, k, v.strip())
+        db.commit()
+    audit(p["sub"], "heritage.update", str(item_id))
+    return {"id": item_id}
+
+
+@router.delete("/heritage/{item_id}/image")
+def drop_heritage_image(item_id: int, p: dict = Depends(require("librarian"))):
+    with SessionLocal() as db:
+        if not db.get(Heritage, item_id):
+            raise HTTPException(404, "Entry not found")
+    _picture(item_id).unlink(missing_ok=True)
+    audit(p["sub"], "heritage.image_delete", str(item_id))
+    return {"deleted": item_id}
+
+
 @router.post("/heritage/{item_id}/image")
 async def heritage_image(item_id: int, image: UploadFile = File(...), p: dict = Depends(require("librarian"))):
     with SessionLocal() as db:
