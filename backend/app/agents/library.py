@@ -23,6 +23,8 @@ def library_info() -> dict:
         saved = {r.key: r.value for r in s.scalars(select(Setting))}
     out = {k: saved.get("library." + k) or config.env(var, default) for k, (var, default) in DEFAULTS.items()}
     out["robot_fixed"] = robot_fixed()
+    out["lat"] = config.env("LIBRARY_LAT") or None
+    out["lon"] = config.env("LIBRARY_LON") or None
     out["local_mode"] = local_ai_mode()
     out["local_stt"] = local_stt_url() is not None
     out["notice"] = "Les informations non renseignées par l'établissement restent des valeurs d'attente."

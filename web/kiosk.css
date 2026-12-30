@@ -258,3 +258,5 @@
 #kiosk .k-book-actions{display:flex;flex-wrap:wrap;gap:.8vmin;justify-content:center}
 #kiosk .k-backwall{--c:#475569;font-size:.85em}
 @media(orientation:portrait){#kiosk .k-openbook{grid-template-columns:1fr}#kiosk .k-page-left{border-inline-end:0;border-bottom:2px solid #cbd5e1}}
+#kiosk .k-pick-map{width:min(100%,420px);max-height:44vh;border-radius:1.4vmin;background:#020617;border:1px solid #334155;cursor:pointer;direction:ltr}
+#kiosk .k-linkbtn{display:inline-flex;align-items:center;padding:.6em .9em;border-radius:1.4vmin;background:#0e7490;color:#fff;font-weight:700;text-decoration:none;font-size:clamp(12px,2.2vmin,20px);border:1px solid #67e8f9}

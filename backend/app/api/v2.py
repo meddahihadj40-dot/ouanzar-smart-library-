@@ -135,9 +135,17 @@ def map_data():
 
 
 @router.get("/api/v2/map/route")
-def map_route(section: str = Query(max_length=30), accessible: bool = False):
+def map_route(section: str = Query(max_length=30), accessible: bool = False,
+              start: Optional[str] = Query(default=None, max_length=30),
+              x: Optional[int] = None, y: Optional[int] = None, floor: Optional[int] = None):
+    lm = libmap.load()
+    start_at = None
     try:
-        return libmap.load().route_to(section, accessible=accessible)
+        if start:
+            start_at = lm.point(start)
+        elif x is not None and y is not None:
+            start_at = (floor if floor is not None else 0, x, y)
+        return lm.route_to(section, start=start_at, accessible=accessible)
     except libmap.RouteError as e:
         raise HTTPException(404, str(e))
 
