@@ -46,20 +46,36 @@
 
 // Offline mode: everything served by the local library server keeps working; Internet services are not called.
 (() => {
-  let manual = false;
+  let manual = false, down = false;
   try { manual = localStorage.getItem('slr1_offline') === '1'; } catch (e) { /* private window */ }
+  const changed = () => dispatchEvent(new CustomEvent('slr1net', { detail: net.offline }));
+  const setDown = v => { if (down !== v) { down = v; changed(); } };
   const net = window.slr1Net = {
     get manual() { return manual; },
-    get offline() { return manual || navigator.onLine === false; },
+    get offline() { return manual || down || navigator.onLine === false; },
+    down: setDown,
     toggle() {
       manual = !manual;
       try { localStorage.setItem('slr1_offline', manual ? '1' : '0'); } catch (e) { /* not remembered */ }
+      if (!manual) setDown(false);
       changed();
+      if (!manual) probe();
     }
   };
-  const changed = () => dispatchEvent(new CustomEvent('slr1net', { detail: net.offline }));
+  const probe = async () => {
+    if (manual || navigator.onLine === false) { setDown(false); return; }
+    try {
+      const root = (localStorage.getItem('slr1_api_base') || '').replace(/\/$/, '');
+      const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 2500);
+      const r = await fetch(root + '/health', { cache: 'no-store', signal: ctrl.signal });
+      clearTimeout(timer);
+      setDown(!r.ok);
+    } catch (e) { setDown(true); }
+  };
   addEventListener('online', changed);
   addEventListener('offline', changed);
+  setTimeout(probe, 1200);
+  setInterval(probe, 10000);
 })();
 
 (() => {
