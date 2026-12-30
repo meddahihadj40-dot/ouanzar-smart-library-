@@ -18,7 +18,7 @@ Robot physique : WebSocket `/ws/robot` (voir `PROTOCOLE_ESP32_FR.md`).
 | POST | `/api/v2/chat` | public |
 | GET | `/api/v2/agents` | public |
 | GET | `/api/v2/ai/status` | public |
-| POST | `/api/v2/ai/live-token` | librarian |
+| POST | `/api/v2/ai/live-token` | public (5/min/IP, quota quotidien `GEMINI_DAILY_LIMIT`) |
 | GET | `/api/v2/recommend` | public |
 | GET | `/api/v2/books/{book_id}/similar` | public |
 | GET | `/api/v2/reading-path` | public |

@@ -1,15 +1,16 @@
 """Brain, AI status, recommendations, map, vision and reader endpoints."""
 from __future__ import annotations
+from datetime import datetime, time
 from typing import Optional
 import httpx
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 from pydantic import BaseModel, Field
-from sqlalchemy import select
-from .. import libmap, quiz, recommend, vision
+from sqlalchemy import func, select
+from .. import config, libmap, quiz, recommend, vision
 from ..agents.base import Context
 from ..ai.providers import AIUnavailable, local_ai_mode, local_stt_url, router as ai_router
 from ..brain import Brain
-from ..db import Loan, Reader, SessionLocal
+from ..db import AuditLog, Loan, Reader, SessionLocal
 from ..security import audit, limit, make_token, principal, require, verify_password
 
 router = APIRouter()
@@ -56,10 +57,17 @@ def ai_status():
 
 
 @router.post("/api/v2/ai/live-token", dependencies=[Depends(limit("token", 5))])
-def live_token(p: dict = Depends(require("librarian"))):
-    """Staff opens the voice session on the kiosk; the API key stays on the server."""
+def live_token(p: dict = Depends(principal)):
+    """Visitors open a voice session with a short-lived server token; the API key never leaves the server."""
     if local_ai_mode():
         raise HTTPException(403, "Mode local : l'assistant vocal Gemini est désactivé")
+    cap = max(1, config.env_int("GEMINI_DAILY_LIMIT", 40))
+    today = datetime.combine(datetime.now().date(), time.min)
+    with SessionLocal() as db:
+        used = db.scalar(select(func.count()).select_from(AuditLog)
+                         .where(AuditLog.action == "ai.live_token", AuditLog.created_at >= today)) or 0
+    if used >= cap:
+        raise HTTPException(429, "Quota quotidien de l'assistant vocal atteint ; réessayez demain ou écrivez votre question.")
     try:
         r = ai_router.cloud.live_token()
     except AIUnavailable as e:

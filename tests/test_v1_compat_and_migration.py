@@ -49,7 +49,7 @@ def test_v1_public_contract(client):
 
 def test_web_interface_is_served(client):
     html = client.get("/").text
-    assert "OUANZAR SMART LIBRARY ROBOT" in html and "gemini-3.8-live" in html
+    assert "OUANZAR SMART LIBRARY ROBOT" in html and "/api/v2/ai/live-token" in html
     assert "setAlarm" in html and "getWeather" in html                 # inherited tools kept
     assert "Playables" not in html
     assert client.get("/app.js").status_code == client.get("/app.css").status_code == 200

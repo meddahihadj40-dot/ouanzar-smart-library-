@@ -39,11 +39,11 @@ def test_local_mode_blocks_gemini_live_and_cloud_generation(client, librarian, m
     router = Router(local, cloud)
     monkeypatch.setattr("app.api.v2.ai_router", router)
 
-    assert client.post("/api/v2/ai/live-token", headers=librarian).status_code == 200
+    assert client.post("/api/v2/ai/live-token").status_code == 200
     assert seen == ["live_token"]
     seen.clear()
     assert client.put("/api/v2/library/info", json={"local_mode": True}, headers=librarian).status_code == 200
-    assert client.post("/api/v2/ai/live-token", headers=librarian).status_code == 403
+    assert client.post("/api/v2/ai/live-token").status_code == 403
     assert Brain(router).handle(QUESTION, Context(), agent="library_assistant")["provider"] == "local"
     assert seen == []
 
@@ -72,3 +72,15 @@ def test_stt_forwards_audio_to_local_engine(client, monkeypatch):
     assert seen[0][0].startswith("http://127.0.0.1:9876/transcribe") and "language=fr" in seen[0][0]
     assert seen[0][1] == b"audio-bytes"
     assert client.get("/api/library/info").json()["local_stt"] is True
+
+
+def test_visitor_voice_token_has_daily_cap(client, monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key-not-real")
+    monkeypatch.setenv("GEMINI_DAILY_LIMIT", "2")
+    from app.ai.providers import Gemini
+    monkeypatch.setattr("app.api.v2.ai_router.cloud", Gemini(httpx.MockTransport(
+        lambda req: httpx.Response(200, json={"name": "auth_tokens/abc"} if req.url.path.endswith("auth_tokens") else {"name": "models/x"}))))
+    assert client.post("/api/v2/ai/live-token").status_code == 200
+    assert client.post("/api/v2/ai/live-token").status_code == 200
+    assert client.post("/api/v2/ai/live-token").status_code == 429
+    assert "gemini_api_key" not in client.get("/").text

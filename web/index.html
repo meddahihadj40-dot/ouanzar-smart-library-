@@ -411,52 +411,6 @@
       height: 24px;
     }
     
-    .api-key-prompt {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.8);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 1000;
-      padding: 1rem;
-    }
-    
-    .api-key-dialog {
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 1rem;
-      padding: 2rem;
-      max-width: 500px;
-      width: 100%;
-    }
-    
-    .api-key-dialog h2 {
-      margin-bottom: 1rem;
-      color: #60a5fa;
-    }
-    
-    .api-key-dialog p {
-      margin-bottom: 1.5rem;
-      color: #94a3b8;
-      font-size: 0.875rem;
-    }
-    
-    .api-key-dialog input {
-      width: 100%;
-      padding: 0.75rem;
-      background: #0f172a;
-      border: 1px solid #334155;
-      border-radius: 0.5rem;
-      color: white;
-      font-size: 0.875rem;
-      margin-bottom: 1rem;
-    }
-    
-    .api-key-dialog button {
-      border-radius: 0.5rem;
-    }
-    
     ::-webkit-scrollbar {
       width: 8px;
     }
@@ -617,15 +571,6 @@
     </details>
   </div>
   
-  <div class="api-key-prompt" id="apiKeyPrompt" style="display:none">
-    <div class="api-key-dialog">
-      <h2>Clé API Gemini requise</h2>
-      <p>Veuillez entrer votre clé API Gemini pour utiliser l'assistant vocal. Vous pouvez l'obtenir sur <a href="https://aistudio.google.com/apikey" target="_blank" style="color:#60a5fa">Google AI Studio</a>.</p>
-      <input type="password" id="apiKeyInput" placeholder="Entrez votre clé API...">
-      <button onclick="saveApiKey()" class="start">Enregistrer</button>
-    </div>
-  </div>
-
   <script type="module">
     
     // État de l'application
@@ -643,7 +588,6 @@
       transcriptions: [],
       alarms: [],
       weather: null,
-      apiKey: sessionStorage.getItem('gemini_api_key'),
       apiBaseUrl: localStorage.getItem('slr1_api_base') || (location.port === '8000' || location.protocol === 'https:' ? location.origin : 'http://127.0.0.1:8000')
     };
     
@@ -661,8 +605,6 @@
       toolsDisplay: document.getElementById('toolsDisplay'),
       controlBtn: document.getElementById('controlBtn'),
       btnText: document.getElementById('btnText'),
-      apiKeyPrompt: document.getElementById('apiKeyPrompt'),
-      apiKeyInput: document.getElementById('apiKeyInput'),
       bookSearch: document.getElementById('bookSearch'),
       catalogResults: document.getElementById('catalogResults'),
       apiBaseUrl: document.getElementById('apiBaseUrl'),
@@ -927,13 +869,16 @@
         elements.catalogResults.textContent = 'وضع بدون إنترنت: المساعد الصوتي Gemini متوقف · Mode hors ligne : l’assistant vocal Gemini est désactivé.';
         return;
       }
-      const staffToken = window.slr1Auth?.token;
-      if (!state.apiKey && !staffToken) {
-        elements.apiKeyPrompt.style.display = 'flex';
-        return;
-      }
-      
       try {
+        const tr = await fetch(state.apiBaseUrl.replace(/\/$/, '') + '/api/v2/ai/live-token', { method: 'POST' });
+        if (!tr.ok) {
+          updateStatus('IDLE');
+          elements.catalogResults.textContent = tr.status === 429
+            ? 'Quota quotidien de l’assistant vocal atteint ·Posez votre question au clavier.'
+            : 'Assistant vocal indisponible pour le moment · utilisez le clavier ou le micro local.';
+          return;
+        }
+        const t = await tr.json();
         updateStatus('CONNECTING');
         
         state.audioContextIn = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
@@ -945,15 +890,7 @@
         window.slr1Diag = { replies: 0, audio: 0, closed: '' };
         
         const { GoogleGenAI } = await import('https://esm.sh/@google/genai@3.12.0');
-        let credential = state.apiKey;
-        let liveModel = 'gemini-3.8-live';
-        let httpOptions = { apiVersion: 'v1beta' };   // the SDK defaults to v1, which does not serve Live
-        if (staffToken) {   // short-lived token minted by the server: no API key in the browser
-          const r = await fetch(state.apiBaseUrl.replace(/\/$/, '') + '/api/v2/ai/live-token', { method: 'POST', headers: { Authorization: 'Bearer ' + staffToken } });
-          if (r.ok) { const t = await r.json(); credential = t.token; liveModel = t.model; httpOptions = { apiVersion: 'v1alpha' }; }
-          else if (!credential) { throw new Error('Server token unavailable'); }
-        }
-        const ai = new GoogleGenAI({ apiKey: credential, httpOptions });
+        const ai = new GoogleGenAI({ apiKey: t.token, httpOptions: { apiVersion: 'v1alpha' } });
         
         state.mediaStream = await navigator.mediaDevices.getUserMedia({
           audio: true,
@@ -963,7 +900,7 @@
         elements.video.srcObject = state.mediaStream;
         
         state.session = await ai.live.connect({
-          model: liveModel,
+          model: t.model,
           callbacks: {
             onopen: () => {
               console.log('Session ouverte');
@@ -1214,17 +1151,6 @@
         `;
       }
     });
-    
-    window.saveApiKey = () => {
-      const key = elements.apiKeyInput.value.trim();
-      if (key) {
-        state.apiKey = key;
-        sessionStorage.setItem('gemini_api_key', key);
-        localStorage.removeItem('gemini_api_key');
-        elements.apiKeyPrompt.style.display = 'none';
-        elements.controlBtn.click();
-      }
-    };
     
     // Smart Library UI
     elements.apiBaseUrl.value = state.apiBaseUrl;
