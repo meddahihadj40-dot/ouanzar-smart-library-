@@ -116,6 +116,8 @@ class LibraryCard(BaseModel):
     address: Optional[str] = Field(default=None, max_length=300)
     opening_hours: Optional[str] = Field(default=None, max_length=600)
     phone: Optional[str] = Field(default=None, max_length=60)
+    email: Optional[str] = Field(default=None, max_length=120)
+    tutelle: Optional[str] = Field(default=None, max_length=300)
     services: Optional[str] = Field(default=None, max_length=600)
     robot_fixed: Optional[bool] = None
     local_mode: Optional[bool] = None

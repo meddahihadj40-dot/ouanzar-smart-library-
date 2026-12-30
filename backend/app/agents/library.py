@@ -14,6 +14,8 @@ DEFAULTS = {"name": ("LIBRARY_NAME", "Bibliothèque publique OUANZAR ABDELKRIM d
             "address": ("LIBRARY_ADDRESS", "Adresse à renseigner par l'établissement"),
             "opening_hours": ("LIBRARY_HOURS", "Horaires à renseigner par l'établissement"),
             "phone": ("LIBRARY_PHONE", "À renseigner"),
+            "email": ("LIBRARY_EMAIL", ""),
+            "tutelle": ("LIBRARY_TUTELLE", ""),
             "services": ("LIBRARY_SERVICES", "Consultation, recherche documentaire, activités culturelles")}
 
 

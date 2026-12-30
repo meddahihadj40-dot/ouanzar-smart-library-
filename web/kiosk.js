@@ -133,6 +133,7 @@ ${holo(662, 330, 138, 160, '<circle cx="50" cy="40" r="38"/><path d="M50 16V40L6
     } else diag.textContent = !on && d.closed && !d.closed.startsWith('1000') ? '⚠️ ' + t('cutvoice') : '';
   }
   function openNow(hours) {
+    if (/confirmer|indicatif|à vérifier/i.test(String(hours || ''))) return null;
     const m = String(hours || '').match(/(\d{1,2})[h:](\d{2})\s*[-–—]\s*(\d{1,2})[h:](\d{2})/);
     if (!m) return null;
     const now = new Date(), cur = now.getHours() * 60 + now.getMinutes();
@@ -413,8 +414,9 @@ ${holo(662, 330, 138, 160, '<circle cx="50" cy="40" r="38"/><path d="M50 16V40L6
       h('div', { class: 'k-askline' }, input, button(t('go'), send, 'k-send'), canHear ? button('🎤', listen, 'k-ear') : null),
       window.slr1Net.offline ? h('small', {}, t('offmode')) : window.slr1Mode?.local ? h('small', {}, window.slr1Mode.stt ? 'Mode local · reconnaissance vocale locale' : t('offmode')) : SR ? h('small', {}, t('online')) : null, answer,
       h('h3', { dir: 'auto' }, d.name),
-      ...[['hours', d.opening_hours], ['address', d.address], ['phone', d.phone], ['services', d.services]]
-        .map(([label, value]) => h('div', { class: 'k-book', dir: 'auto' }, h('strong', {}, t(label)), h('small', {}, value))),
+      ...[['hours', d.opening_hours], ['address', d.address], ['phone', d.phone], ['email', d.email], ['tutelle', d.tutelle], ['services', d.services]]
+        .filter(([, v]) => v)
+        .map(([label, value]) => h('div', { class: 'k-book', dir: 'auto' }, h('strong', {}, t(label) || label), h('small', {}, value))),
       button('📍 ' + t('visitUs'), visitUs, 'k-send'));
   }
   function camOff() {
@@ -808,7 +810,8 @@ ${holo(662, 330, 138, 160, '<circle cx="50" cy="40" r="38"/><path d="M50 16V40L6
       }, () => { dist.textContent = t('noCoords'); }, { enableHighAccuracy: false, timeout: 8000 });
     };
     show(h('h3', {}, '📍 ' + t('visitUs')),
-      h('div', { class: 'k-book', dir: 'auto' }, h('strong', {}, info.name), h('small', {}, info.address), h('small', {}, info.opening_hours)),
+      h('div', { class: 'k-book', dir: 'auto' }, h('strong', {}, info.name), h('small', {}, info.address),
+        h('small', {}, info.opening_hours), info.phone ? h('small', {}, '☎ ' + info.phone) : null),
       h('div', { class: 'k-book-actions' },
         h('a', { href: gmap, target: '_blank', rel: 'noopener', class: 'k-linkbtn' }, '🗺️ Google Maps'),
         h('a', { href: osm, target: '_blank', rel: 'noopener', class: 'k-linkbtn' }, '🗺️ OpenStreetMap'),
