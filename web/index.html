@@ -108,7 +108,9 @@
       font-weight: 700;
       white-space: nowrap;
     }
-    .tech-drawer {
+    .tech-drawer { display: none; }
+    body[data-admin-tech="1"] .tech-drawer {
+      display: block;
       margin-top: 1.2rem;
       border: 1px solid #334155;
       border-radius: .7rem;
@@ -429,7 +431,7 @@
     }
 
 
-    .library-panel{display:grid;grid-template-columns:1.2fr 1fr;gap:1.4rem;margin-bottom:1.6rem}
+    .library-panel{display:grid;grid-template-columns:1fr;gap:1.4rem;margin-bottom:1.6rem}
     .library-card{margin:0;padding:1.3rem 1.4rem}
     .container{padding-top:1.2rem;padding-inline:clamp(.8rem,2vw,2rem)}
     .library-card{background:#1e293b;border:1px solid #334155;border-radius:1rem;padding:1rem}
@@ -495,16 +497,10 @@
         <div class="library-actions">
           <button id="searchBookBtn">بحث / Search</button>
           <button id="showSectionsBtn" class="secondary">الأقسام / Sections</button>
-        </div>
-        <div id="catalogResults" class="catalog-results"><p>ابحث في فهرس المكتبة لعرض النتائج.</p></div>
-      </div>
-      <div class="library-card">
-        <h2>🟢 حالة الخدمة / État du service</h2>
-        <p id="serviceState">📚 Catalogue local actif — recherche, plan, quiz et prêts fonctionnent sans Internet.</p>
-        <div class="library-actions">
           <button id="libraryInfoBtn" class="secondary">معلومات المكتبة / Info</button>
         </div>
-        <p><span class="language-tag">العربية</span><span class="language-tag">Français</span><span class="language-tag">English</span></p>
+        <div id="catalogResults" class="catalog-results"><p>ابحث في فهرس المكتبة لعرض النتائج.</p></div>
+        <p id="serviceState" class="notice">📚 Catalogue local actif.</p>
       </div>
     </section>
 

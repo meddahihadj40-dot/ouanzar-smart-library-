@@ -404,7 +404,12 @@
       card('Demandes d’assistance', ...(pending.length ? pending.map(p => h('div', { class: 'row', dir: 'auto' }, `#${p.id} ${p.reason}`,
         btn('Traité', run(adminOut, async () => { await api('/api/v2/assistance/' + p.id, { method: 'PATCH' }); await dashboard(); }), 'secondary'))) : [h('p', {}, '—')])));
   }
+  function syncTech() {
+    const ok = !!window.slr1Auth.token && !!page('admin')?.classList.contains('active');
+    if (ok) document.body.dataset.adminTech = '1'; else delete document.body.dataset.adminTech;
+  }
   function renderAdmin() {
+    syncTech();
     const p = page('admin');
     if (!window.slr1Auth.token) {
       p.replaceChildren(card('🔐 Connexion du personnel', h('div', { class: 'row' }, field('user', 'utilisateur'), field('pass', 'mot de passe', 'password'), btn('Se connecter', login)),
@@ -444,7 +449,34 @@
     refreshPhysical();
     dashboard().catch(e => report(msg, e));
   }
-  window.slr1 = { $, h, card, btn, select, field, page, api, base, report };
+  function askText(text) {
+    $('#tabs button[data-tab="chat"]')?.click();
+    input.value = text;
+    send();
+  }
+  async function initialCatalogue() {
+    const box = $('#catalogResults');
+    if (!box) return;
+    try {
+      const d = await api('/api/books/search?limit=6');
+      const items = d.items || [];
+      const cats = ['HIS', 'LIT', 'SCI', 'CHD'];
+      box.replaceChildren(
+        h('div', { class: 'library-actions' }, ...cats.map(c => btn('📂 ' + c, () => {
+          const sel = $('#filterSection'); if (sel) sel.value = c;
+          $('#searchBookBtn').click();
+        }, 'secondary'))),
+        ...items.slice(0, 4).map(b => h('div', { class: 'book-row', dir: 'auto' },
+          h('strong', {}, b.title), h('small', {}, `${b.author || ''} · ${b.shelf_code || ''} · ${b.availability || ''}`))));
+    } catch (e) { /* keep placeholder when offline */ }
+  }
+  page('assistant').append(card('✨ Questions fréquentes',
+    h('div', { class: 'library-actions' },
+      btn('📚 Où sont les livres d’histoire ?', () => askText('Où se trouvent les livres d’histoire ?'), 'secondary'),
+      btn('🧒 Un roman pour enfants', () => askText('Recommande-moi un roman pour enfants'), 'secondary'),
+      btn('🕘 Horaires d’ouverture', () => askText('Quels sont les horaires de la bibliothèque ?'), 'secondary'))));
+  initialCatalogue();
+  window.slr1 = { $, h, card, btn, select, field, page, api, base, report, askText };
   renderAdmin();
   addEventListener('DOMContentLoaded', () => window.slr1Mode?.sync(base()));
 
@@ -454,6 +486,7 @@
     const name = b.dataset.tab;
     document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('active', x === b));
     document.querySelectorAll('.tab-page').forEach(x => x.classList.toggle('active', x.dataset.page === name));
+    syncTech();
     if (name !== 'vision') camOff();
     if (name !== 'chat') { micOff(); stopSpeaking(); }
     if (name === 'map') loadMap().catch(err => report(mapInfo, err));

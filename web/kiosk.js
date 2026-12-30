@@ -413,6 +413,11 @@ ${holo(662, 330, 138, 160, '<circle cx="50" cy="40" r="38"/><path d="M50 16V40L6
     input.addEventListener('keydown', e => { if (e.key === 'Enter') send(); touch(); });
     show(h('h3', {}, 'ℹ️ ' + t('ask')),
       h('div', { class: 'k-askline' }, input, button(t('go'), send, 'k-send'), canHear ? button('🎤', listen, 'k-ear') : null),
+      h('div', { class: 'k-book-actions' }, ...[
+        ['📚', 'Où se trouvent les livres d’histoire ?', 'أين توجد كتب التاريخ؟'],
+        ['🧒', 'Recommande-moi un roman pour enfants', 'اقترح عليّ رواية للأطفال'],
+        ['🕘', 'Quels sont les horaires ?', 'ما أوقات العمل؟']
+      ].map(([icon, fr, ar]) => button(icon + ' ' + (lang === 'ar' ? ar : fr), () => { input.value = lang === 'ar' ? ar : fr; send(); }, 'k-theme'))),
       window.slr1Net.offline ? h('small', {}, t('offmode')) : window.slr1Mode?.local ? h('small', {}, window.slr1Mode.stt ? 'Mode local · reconnaissance vocale locale' : t('offmode')) : SR ? h('small', {}, t('online')) : null, answer,
       h('h3', { dir: 'auto' }, localText(d, 'name')),
       ...['hours', 'address', 'phone', 'email', 'tutelle', 'services']
