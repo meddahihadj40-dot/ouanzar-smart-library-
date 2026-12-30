@@ -20,6 +20,7 @@ self.addEventListener('fetch', e => {
 
   if (url.pathname.startsWith('/api/')) {
     const cacheable = url.pathname === '/api/books/search'
+      || /^\/api\/books\/\d+\/cover$/.test(url.pathname)
       || url.pathname === '/api/library/sections' || url.pathname === '/api/library/info';
     if (!cacheable) return;
     e.respondWith(fetch(req).then(r => {

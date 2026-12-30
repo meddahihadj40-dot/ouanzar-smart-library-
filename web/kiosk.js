@@ -11,15 +11,41 @@
   }
   const { $, h, api, base } = window.slr1;
   const L = {
-    ar: { bookWall: 'جدار الكتب', backWall: 'العودة إلى الجدار', story: 'حكاة سعيدة', stopStory: 'إيقاف', nextStory: 'التالية', moreInfo: 'معلومات', serviceOk: 'الخدمة متاحة', openNow: 'مفتوح الآن', closedNow: 'مغلق الآن', service: 'الخدمة', cloud: 'Gemini', rules: 'محلي', reserve: 'احجز', reserved: 'تم التسجيل · في الانتظار', phoneQr: 'على هاتفك', silent: 'وضع صامت (نص فقط)', youth: 'فضاء الأطفال', bookOfDay: 'كتاب للاكتشاف', steps: 'الخطوات', dirLeft: 'يساراً', dirRight: 'يميناً', dirUp: 'أماماً', floorWord: 'الطابق', assisted: 'إعارة / إرجاع', staffNeeded: 'سجّل الدخول أولاً في تبويب الإدارة', cardNo: 'رقم البطاقة', pin: 'الرمز السري', signIn: 'دخول', scanBook: 'امسح رمز الكتاب', lend: 'إعارة', giveBack: 'إرجاع', lent: 'تمت الإعارة · الإرجاع بتاريخ', returned: 'تم الإرجاع', activeLoans: 'الإعارات الجارية', noLoan: 'لا توجد إعارات جارية', scan: 'مسح كتاب', shelfFound: 'الرف:', bookMissing: 'الكتاب غير موجود في الفهرس', noCam: 'الكاميرا غير متاحة', noFace: 'لا تعرف على الوجوه · لا تُحفظ الصور', missing: 'لم أجد كتابي', wtitle: 'عنوان الكتاب', wauthor: 'المؤلف (اختياري)', send: 'إرسال', noted: 'شكراً، سجلنا طلبك', enrol: 'سجّلني', places: 'أماكن متبقية', full: 'اكتمل العدد', yname: 'الاسم واللقب', contact: 'رقم الهاتف أو بطاقة القارئ', enrolled: 'تم تسجيلك', already: 'أنت مسجل من قبل، أو اكتمل العدد', need: 'املأ الخانتين من فضلك', privacy: 'يطلع أمين المكتبة وحده على الاسم والرقم. للأطفال: رقم الولي.', unknown: 'هذا الرمز غير موجود في الفهرس', similar: 'كتب قريبة', scanned: 'الكتاب الممسوح', scanhint: 'يمكنك أيضاً مسح رمز الكتاب بالقارئ', am: 'صباح الخير!', pm: 'مساء الخير!', settings: 'الإعدادات', big: 'خط كبير', contrast: 'تباين عالٍ', diagb: 'تشخيص (للتقني)', why: 'ما المشكلة؟', not_found: 'كتاب غير موجود', wrong_shelf: 'رف خاطئ', not_understood: 'سؤال غير مفهوم', walk: 'مشياً، حوالي', sec: 'ثانية', cutvoice: 'انقطعت المحادثة الصوتية، اضغط «تكلّم» من جديد', tour: 'جولة تعريفية', novoice: 'لا يوجد صوت عربي مثبت في هذا الحاسوب', write: 'اكتب', local: 'بدون إنترنت', typeit: 'أنا الآن بدون إنترنت، اكتب سؤالك', offmode: 'وضع بدون إنترنت: اكتب سؤالك، البحث يتم في خادم المكتبة', hello: 'مرحباً بكم في مكتبة المطالعة العمومية وانزار عبد الكريم بسعيدة. كيف أساعدك؟', talk: 'تكلّم', book: 'ابحث عن كتاب', guide: 'دلّني', quiz: 'مسابقة', help: 'أمين المكتبة', stop: 'توقف طارئ', release: 'إلغاء التوقف', type: 'اكتب عنوان الكتاب أو موضوعه', go: 'بحث', where: 'إلى أي قسم؟', confirm: 'هل تريد طلب أمين المكتبة؟', yes: 'نعم', no: 'لا', moving: 'أنا في الطريق (محاكاة)', arrived: 'وصلنا! (محاكاة)', stopped: 'توقف طارئ مفعّل', offline: 'الخادم غير متصل', wait: 'لحظة…', acc: 'مسار بدون درج', sim: 'محاكاة', on: 'الميكروفون/الكاميرا تعمل', off: 'الميكروفون متوقف', again: 'سؤال آخر', hearing: 'تكلّم الآن، أنا أسمعك', silent: 'لا أسمع أي صوت: تحقق من الميكروفون في إعدادات Windows', news: 'الأنشطة', none: 'لا توجد إعلانات حالياً', rate: 'هل أعجبتك الخدمة؟', thanks: 'شكراً لك!', sound: 'هذا اختبار الصوت', info: 'معلومات', hours: 'أوقات العمل', address: 'العنوان', phone: 'الهاتف', services: 'الخدمات', ask: 'اسأل سؤالاً', listen: 'أنا أستمع…', unheard: 'لم أسمع جيداً، أعد المحاولة أو اكتب سؤالك', online: 'التعرف على الصوت يتم عبر المتصفح ويحتاج إلى الإنترنت', pick: 'كتاب يناسبك', who: 'لمن الكتاب؟', ages: ['٦ – ٨ سنوات', '٩ – ١١ سنة', '١٢ – ١٥ سنة', 'للكبار'], theme: 'ماذا تحب أن تقرأ؟', none_book: 'لا يوجد كتاب مطابق حالياً، اسأل أمين المكتبة', take: 'خذه على هاتفك', scan: 'امسح الرمز بكاميرا هاتفك', here: 'أنت هنا — اتبع الخط الأخضر', demo: 'هذا مخطط تجريبي، لم يُدخل مخطط المكتبة بعد' },
-    fr: { bookWall: 'Mur des livres', backWall: 'Retour au mur', story: 'Conteur de Saïda', stopStory: 'Arrêter', nextStory: 'Suivant', moreInfo: 'Infos', serviceOk: 'Service actif', openNow: 'Ouvert', closedNow: 'Fermé', service: 'Service', cloud: 'Gemini', rules: 'local', reserve: 'Réserver', reserved: 'Demande enregistrée · en attente', phoneQr: 'Sur mon téléphone', silent: 'Mode silencieux (texte)', youth: 'Espace jeunesse', bookOfDay: 'Un livre à découvrir', steps: 'Étapes', dirLeft: 'à gauche', dirRight: 'à droite', dirUp: 'tout droit', floorWord: 'Étage', assisted: 'Prêt / retour', staffNeeded: 'Connectez-vous d’abord dans l’onglet Admin', cardNo: 'N° de carte', pin: 'PIN', signIn: 'Entrer', scanBook: 'Scannez un livre', lend: 'Prêter', giveBack: 'Rendre', lent: 'Prêt enregistré · à rendre le', returned: 'Retour enregistré', activeLoans: 'Prêts en cours', noLoan: 'Aucun prêt en cours', scan: 'Scanner', shelfFound: 'Rayon :', bookMissing: 'Livre absent du catalogue', noCam: 'Caméra indisponible', noFace: 'Aucune reconnaissance faciale ; les images ne sont pas enregistrées.', missing: 'Je n’ai pas trouvé mon livre', wtitle: 'Titre du livre', wauthor: 'Auteur (facultatif)', send: 'Envoyer', noted: 'Merci, votre demande est notée', enrol: 'M’inscrire', places: 'places restantes', full: 'Complet', yname: 'Nom et prénom', contact: 'Téléphone ou carte lecteur', enrolled: 'Vous êtes inscrit', already: 'Vous êtes déjà inscrit, ou c’est complet', need: 'Remplissez les deux cases', privacy: 'Seul le bibliothécaire voit le nom et le numéro. Enfants : numéro d’un parent.', unknown: 'Ce code n’est pas au catalogue', similar: 'Livres proches', scanned: 'Livre scanné', scanhint: 'Vous pouvez aussi scanner le code-barres d’un livre', am: 'Bonjour !', pm: 'Bonsoir !', settings: 'Réglages', big: 'Grand texte', contrast: 'Contraste élevé', diagb: 'Diagnostic (technicien)', why: 'Quel était le problème ?', not_found: 'Livre introuvable', wrong_shelf: 'Mauvais rayon', not_understood: 'Question non comprise', walk: 'à pied, environ', sec: 's', cutvoice: 'Conversation vocale interrompue, appuyez de nouveau sur « Parler »', tour: 'Visite guidée', novoice: 'Aucune voix française installée sur cet ordinateur', write: 'Écrire', local: 'Hors ligne', typeit: 'Je suis hors ligne, écrivez votre question', offmode: 'Mode hors ligne : écrivez votre question, la réponse vient du serveur de la bibliothèque', hello: 'Bienvenue à la Bibliothèque publique OUANZAR ABDELKRIM de Saïda. Comment puis-je aider ?', talk: 'Parler', book: 'Chercher un livre', guide: 'Guide-moi', quiz: 'Quiz', help: 'Bibliothécaire', stop: 'ARRÊT', release: 'Lever l’arrêt', type: 'Titre ou sujet du livre', go: 'Chercher', where: 'Vers quel rayon ?', confirm: 'Appeler un bibliothécaire ?', yes: 'Oui', no: 'Non', moving: 'Je suis en route (simulation)', arrived: 'Nous y sommes ! (simulation)', stopped: 'Arrêt d’urgence actif', offline: 'Serveur injoignable', wait: 'Un instant…', acc: 'Sans escaliers', sim: 'Simulation', on: 'Micro/caméra actifs', off: 'Micro éteint', again: 'Autre question', hearing: 'Parlez, je vous écoute', silent: 'Je n’entends rien : vérifiez le micro dans les paramètres Windows', news: 'Activités', none: 'Aucune annonce pour le moment', rate: 'Le service vous a plu ?', thanks: 'Merci !', sound: 'Ceci est un test du son', info: 'Infos', hours: 'Horaires', address: 'Adresse', phone: 'Téléphone', services: 'Services', ask: 'Posez une question', listen: 'J’écoute…', unheard: 'Je n’ai pas compris, réessayez ou écrivez', online: 'La reconnaissance vocale passe par le navigateur et nécessite Internet', pick: 'Un livre pour vous', who: 'Pour qui est le livre ?', ages: ['6 – 8 ans', '9 – 11 ans', '12 – 15 ans', 'Adulte'], theme: 'Qu’aimez-vous lire ?', none_book: 'Aucun livre correspondant pour le moment, demandez au bibliothécaire', take: 'Sur mon téléphone', scan: 'Scannez avec l’appareil photo du téléphone', here: 'Vous êtes ici — suivez la ligne verte', demo: 'Plan d’exemple : le plan de la bibliothèque n’est pas encore saisi' },
-    en: { bookWall: 'Book wall', backWall: 'Back to wall', story: 'Storyteller of Saïda', stopStory: 'Stop', nextStory: 'Next', moreInfo: 'Info', serviceOk: 'Service active', openNow: 'Open', closedNow: 'Closed', service: 'Service', cloud: 'Gemini', rules: 'local', reserve: 'Reserve', reserved: 'Request saved · waiting', phoneQr: 'On my phone', silent: 'Silent mode (text)', youth: 'Children space', bookOfDay: 'A book to discover', steps: 'Steps', dirLeft: 'left', dirRight: 'right', dirUp: 'straight', floorWord: 'Floor', assisted: 'Lend / return', staffNeeded: 'Sign in on the Admin tab first', cardNo: 'Card number', pin: 'PIN', signIn: 'Sign in', scanBook: 'Scan a book', lend: 'Lend', giveBack: 'Return', lent: 'Loan saved · due', returned: 'Return saved', activeLoans: 'Active loans', noLoan: 'No active loan', scan: 'Scan', shelfFound: 'Shelf:', bookMissing: 'Book not found in catalogue', noCam: 'Camera unavailable', noFace: 'No face recognition; images are not stored.', missing: 'I did not find my book', wtitle: 'Book title', wauthor: 'Author (optional)', send: 'Send', noted: 'Thank you, your request is noted', enrol: 'Sign me up', places: 'places left', full: 'Full', yname: 'Full name', contact: 'Phone number or reader card', enrolled: 'You are registered', already: 'Already registered, or no places left', need: 'Please fill in both boxes', privacy: 'Only the librarian sees the name and number. Children: a parent’s number.', unknown: 'This code is not in the catalogue', similar: 'Related books', scanned: 'Scanned book', scanhint: 'You can also scan a book’s barcode', am: 'Good morning!', pm: 'Good evening!', settings: 'Settings', big: 'Large text', contrast: 'High contrast', diagb: 'Diagnostics (installer)', why: 'What went wrong?', not_found: 'Book not found', wrong_shelf: 'Wrong shelf', not_understood: 'Question not understood', walk: 'on foot, about', sec: 's', cutvoice: 'The voice conversation stopped, press Talk again', tour: 'Guided tour', novoice: 'No English voice is installed on this computer', write: 'Type', local: 'Offline', typeit: 'I am offline, please type your question', offmode: 'Offline mode: type your question, the library server answers', hello: 'Welcome to the OUANZAR ABDELKRIM Public Library of Saida. How can I help?', talk: 'Talk', book: 'Find a book', guide: 'Guide me', quiz: 'Quiz', help: 'Librarian', stop: 'STOP', release: 'Release stop', type: 'Book title or topic', go: 'Search', where: 'Which section?', confirm: 'Call a librarian?', yes: 'Yes', no: 'No', moving: 'On my way (simulation)', arrived: 'Here we are! (simulation)', stopped: 'Emergency stop active', offline: 'Server unreachable', wait: 'One moment…', acc: 'Step-free', sim: 'Simulation', on: 'Mic/camera on', off: 'Mic off', again: 'Another question', hearing: 'Speak, I am listening', silent: 'I hear nothing: check the microphone in Windows settings', news: 'Events', none: 'No announcements yet', rate: 'Did you like the service?', thanks: 'Thank you!', sound: 'This is a sound test', info: 'Info', hours: 'Opening hours', address: 'Address', phone: 'Phone', services: 'Services', ask: 'Ask a question', listen: 'Listening…', unheard: 'I did not catch that, try again or type', online: 'Speech recognition runs through the browser and needs Internet', pick: 'A book for you', who: 'Who is the book for?', ages: ['6 – 8', '9 – 11', '12 – 15', 'Adult'], theme: 'What do you like to read?', none_book: 'No matching book for now, ask the librarian', take: 'To my phone', scan: 'Scan with your phone camera', here: 'You are here — follow the green line', demo: 'Sample map: the library map has not been entered yet' },
+    ar: { offlineCatalog: 'وضع بدون إنترنت · الفهرس المحفوظ متاح', bookWall: 'جدار الكتب', backWall: 'العودة إلى الجدار', story: 'حكاة سعيدة', stopStory: 'إيقاف', nextStory: 'التالية', moreInfo: 'معلومات', serviceOk: 'الخدمة متاحة', openNow: 'مفتوح الآن', closedNow: 'مغلق الآن', service: 'الخدمة', cloud: 'Gemini', rules: 'محلي', reserve: 'احجز', reserved: 'تم التسجيل · في الانتظار', phoneQr: 'على هاتفك', silent: 'وضع صامت (نص فقط)', youth: 'فضاء الأطفال', bookOfDay: 'كتاب للاكتشاف', steps: 'الخطوات', dirLeft: 'يساراً', dirRight: 'يميناً', dirUp: 'أماماً', floorWord: 'الطابق', assisted: 'إعارة / إرجاع', staffNeeded: 'سجّل الدخول أولاً في تبويب الإدارة', cardNo: 'رقم البطاقة', pin: 'الرمز السري', signIn: 'دخول', scanBook: 'امسح رمز الكتاب', lend: 'إعارة', giveBack: 'إرجاع', lent: 'تمت الإعارة · الإرجاع بتاريخ', returned: 'تم الإرجاع', activeLoans: 'الإعارات الجارية', noLoan: 'لا توجد إعارات جارية', scan: 'مسح كتاب', shelfFound: 'الرف:', bookMissing: 'الكتاب غير موجود في الفهرس', noCam: 'الكاميرا غير متاحة', noFace: 'لا تعرف على الوجوه · لا تُحفظ الصور', missing: 'لم أجد كتابي', wtitle: 'عنوان الكتاب', wauthor: 'المؤلف (اختياري)', send: 'إرسال', noted: 'شكراً، سجلنا طلبك', enrol: 'سجّلني', places: 'أماكن متبقية', full: 'اكتمل العدد', yname: 'الاسم واللقب', contact: 'رقم الهاتف أو بطاقة القارئ', enrolled: 'تم تسجيلك', already: 'أنت مسجل من قبل، أو اكتمل العدد', need: 'املأ الخانتين من فضلك', privacy: 'يطلع أمين المكتبة وحده على الاسم والرقم. للأطفال: رقم الولي.', unknown: 'هذا الرمز غير موجود في الفهرس', similar: 'كتب قريبة', scanned: 'الكتاب الممسوح', scanhint: 'يمكنك أيضاً مسح رمز الكتاب بالقارئ', am: 'صباح الخير!', pm: 'مساء الخير!', settings: 'الإعدادات', big: 'خط كبير', contrast: 'تباين عالٍ', diagb: 'تشخيص (للتقني)', why: 'ما المشكلة؟', not_found: 'كتاب غير موجود', wrong_shelf: 'رف خاطئ', not_understood: 'سؤال غير مفهوم', walk: 'مشياً، حوالي', sec: 'ثانية', cutvoice: 'انقطعت المحادثة الصوتية، اضغط «تكلّم» من جديد', tour: 'جولة تعريفية', novoice: 'لا يوجد صوت عربي مثبت في هذا الحاسوب', write: 'اكتب', local: 'بدون إنترنت', typeit: 'أنا الآن بدون إنترنت، اكتب سؤالك', offmode: 'وضع بدون إنترنت: اكتب سؤالك، البحث يتم في خادم المكتبة', hello: 'مرحباً بكم في مكتبة المطالعة العمومية وانزار عبد الكريم بسعيدة. كيف أساعدك؟', talk: 'تكلّم', book: 'ابحث عن كتاب', guide: 'دلّني', quiz: 'مسابقة', help: 'أمين المكتبة', stop: 'توقف طارئ', release: 'إلغاء التوقف', type: 'اكتب عنوان الكتاب أو موضوعه', go: 'بحث', where: 'إلى أي قسم؟', confirm: 'هل تريد طلب أمين المكتبة؟', yes: 'نعم', no: 'لا', moving: 'أنا في الطريق (محاكاة)', arrived: 'وصلنا! (محاكاة)', stopped: 'توقف طارئ مفعّل', offline: 'الخادم غير متصل', wait: 'لحظة…', acc: 'مسار بدون درج', sim: 'محاكاة', on: 'الميكروفون/الكاميرا تعمل', off: 'الميكروفون متوقف', again: 'سؤال آخر', hearing: 'تكلّم الآن، أنا أسمعك', silent: 'لا أسمع أي صوت: تحقق من الميكروفون في إعدادات Windows', news: 'الأنشطة', none: 'لا توجد إعلانات حالياً', rate: 'هل أعجبتك الخدمة؟', thanks: 'شكراً لك!', sound: 'هذا اختبار الصوت', info: 'معلومات', hours: 'أوقات العمل', address: 'العنوان', phone: 'الهاتف', services: 'الخدمات', ask: 'اسأل سؤالاً', listen: 'أنا أستمع…', unheard: 'لم أسمع جيداً، أعد المحاولة أو اكتب سؤالك', online: 'التعرف على الصوت يتم عبر المتصفح ويحتاج إلى الإنترنت', pick: 'كتاب يناسبك', who: 'لمن الكتاب؟', ages: ['٦ – ٨ سنوات', '٩ – ١١ سنة', '١٢ – ١٥ سنة', 'للكبار'], theme: 'ماذا تحب أن تقرأ؟', none_book: 'لا يوجد كتاب مطابق حالياً، اسأل أمين المكتبة', take: 'خذه على هاتفك', scan: 'امسح الرمز بكاميرا هاتفك', here: 'أنت هنا — اتبع الخط الأخضر', demo: 'هذا مخطط تجريبي، لم يُدخل مخطط المكتبة بعد' },
+    fr: { offlineCatalog: 'Hors ligne · catalogue en cache disponible', bookWall: 'Mur des livres', backWall: 'Retour au mur', story: 'Conteur de Saïda', stopStory: 'Arrêter', nextStory: 'Suivant', moreInfo: 'Infos', serviceOk: 'Service actif', openNow: 'Ouvert', closedNow: 'Fermé', service: 'Service', cloud: 'Gemini', rules: 'local', reserve: 'Réserver', reserved: 'Demande enregistrée · en attente', phoneQr: 'Sur mon téléphone', silent: 'Mode silencieux (texte)', youth: 'Espace jeunesse', bookOfDay: 'Un livre à découvrir', steps: 'Étapes', dirLeft: 'à gauche', dirRight: 'à droite', dirUp: 'tout droit', floorWord: 'Étage', assisted: 'Prêt / retour', staffNeeded: 'Connectez-vous d’abord dans l’onglet Admin', cardNo: 'N° de carte', pin: 'PIN', signIn: 'Entrer', scanBook: 'Scannez un livre', lend: 'Prêter', giveBack: 'Rendre', lent: 'Prêt enregistré · à rendre le', returned: 'Retour enregistré', activeLoans: 'Prêts en cours', noLoan: 'Aucun prêt en cours', scan: 'Scanner', shelfFound: 'Rayon :', bookMissing: 'Livre absent du catalogue', noCam: 'Caméra indisponible', noFace: 'Aucune reconnaissance faciale ; les images ne sont pas enregistrées.', missing: 'Je n’ai pas trouvé mon livre', wtitle: 'Titre du livre', wauthor: 'Auteur (facultatif)', send: 'Envoyer', noted: 'Merci, votre demande est notée', enrol: 'M’inscrire', places: 'places restantes', full: 'Complet', yname: 'Nom et prénom', contact: 'Téléphone ou carte lecteur', enrolled: 'Vous êtes inscrit', already: 'Vous êtes déjà inscrit, ou c’est complet', need: 'Remplissez les deux cases', privacy: 'Seul le bibliothécaire voit le nom et le numéro. Enfants : numéro d’un parent.', unknown: 'Ce code n’est pas au catalogue', similar: 'Livres proches', scanned: 'Livre scanné', scanhint: 'Vous pouvez aussi scanner le code-barres d’un livre', am: 'Bonjour !', pm: 'Bonsoir !', settings: 'Réglages', big: 'Grand texte', contrast: 'Contraste élevé', diagb: 'Diagnostic (technicien)', why: 'Quel était le problème ?', not_found: 'Livre introuvable', wrong_shelf: 'Mauvais rayon', not_understood: 'Question non comprise', walk: 'à pied, environ', sec: 's', cutvoice: 'Conversation vocale interrompue, appuyez de nouveau sur « Parler »', tour: 'Visite guidée', novoice: 'Aucune voix française installée sur cet ordinateur', write: 'Écrire', local: 'Hors ligne', typeit: 'Je suis hors ligne, écrivez votre question', offmode: 'Mode hors ligne : écrivez votre question, la réponse vient du serveur de la bibliothèque', hello: 'Bienvenue à la Bibliothèque publique OUANZAR ABDELKRIM de Saïda. Comment puis-je aider ?', talk: 'Parler', book: 'Chercher un livre', guide: 'Guide-moi', quiz: 'Quiz', help: 'Bibliothécaire', stop: 'ARRÊT', release: 'Lever l’arrêt', type: 'Titre ou sujet du livre', go: 'Chercher', where: 'Vers quel rayon ?', confirm: 'Appeler un bibliothécaire ?', yes: 'Oui', no: 'Non', moving: 'Je suis en route (simulation)', arrived: 'Nous y sommes ! (simulation)', stopped: 'Arrêt d’urgence actif', offline: 'Serveur injoignable', wait: 'Un instant…', acc: 'Sans escaliers', sim: 'Simulation', on: 'Micro/caméra actifs', off: 'Micro éteint', again: 'Autre question', hearing: 'Parlez, je vous écoute', silent: 'Je n’entends rien : vérifiez le micro dans les paramètres Windows', news: 'Activités', none: 'Aucune annonce pour le moment', rate: 'Le service vous a plu ?', thanks: 'Merci !', sound: 'Ceci est un test du son', info: 'Infos', hours: 'Horaires', address: 'Adresse', phone: 'Téléphone', services: 'Services', ask: 'Posez une question', listen: 'J’écoute…', unheard: 'Je n’ai pas compris, réessayez ou écrivez', online: 'La reconnaissance vocale passe par le navigateur et nécessite Internet', pick: 'Un livre pour vous', who: 'Pour qui est le livre ?', ages: ['6 – 8 ans', '9 – 11 ans', '12 – 15 ans', 'Adulte'], theme: 'Qu’aimez-vous lire ?', none_book: 'Aucun livre correspondant pour le moment, demandez au bibliothécaire', take: 'Sur mon téléphone', scan: 'Scannez avec l’appareil photo du téléphone', here: 'Vous êtes ici — suivez la ligne verte', demo: 'Plan d’exemple : le plan de la bibliothèque n’est pas encore saisi' },
+    en: { offlineCatalog: 'Offline · cached catalogue available', bookWall: 'Book wall', backWall: 'Back to wall', story: 'Storyteller of Saïda', stopStory: 'Stop', nextStory: 'Next', moreInfo: 'Info', serviceOk: 'Service active', openNow: 'Open', closedNow: 'Closed', service: 'Service', cloud: 'Gemini', rules: 'local', reserve: 'Reserve', reserved: 'Request saved · waiting', phoneQr: 'On my phone', silent: 'Silent mode (text)', youth: 'Children space', bookOfDay: 'A book to discover', steps: 'Steps', dirLeft: 'left', dirRight: 'right', dirUp: 'straight', floorWord: 'Floor', assisted: 'Lend / return', staffNeeded: 'Sign in on the Admin tab first', cardNo: 'Card number', pin: 'PIN', signIn: 'Sign in', scanBook: 'Scan a book', lend: 'Lend', giveBack: 'Return', lent: 'Loan saved · due', returned: 'Return saved', activeLoans: 'Active loans', noLoan: 'No active loan', scan: 'Scan', shelfFound: 'Shelf:', bookMissing: 'Book not found in catalogue', noCam: 'Camera unavailable', noFace: 'No face recognition; images are not stored.', missing: 'I did not find my book', wtitle: 'Book title', wauthor: 'Author (optional)', send: 'Send', noted: 'Thank you, your request is noted', enrol: 'Sign me up', places: 'places left', full: 'Full', yname: 'Full name', contact: 'Phone number or reader card', enrolled: 'You are registered', already: 'Already registered, or no places left', need: 'Please fill in both boxes', privacy: 'Only the librarian sees the name and number. Children: a parent’s number.', unknown: 'This code is not in the catalogue', similar: 'Related books', scanned: 'Scanned book', scanhint: 'You can also scan a book’s barcode', am: 'Good morning!', pm: 'Good evening!', settings: 'Settings', big: 'Large text', contrast: 'High contrast', diagb: 'Diagnostics (installer)', why: 'What went wrong?', not_found: 'Book not found', wrong_shelf: 'Wrong shelf', not_understood: 'Question not understood', walk: 'on foot, about', sec: 's', cutvoice: 'The voice conversation stopped, press Talk again', tour: 'Guided tour', novoice: 'No English voice is installed on this computer', write: 'Type', local: 'Offline', typeit: 'I am offline, please type your question', offmode: 'Offline mode: type your question, the library server answers', hello: 'Welcome to the OUANZAR ABDELKRIM Public Library of Saida. How can I help?', talk: 'Talk', book: 'Find a book', guide: 'Guide me', quiz: 'Quiz', help: 'Librarian', stop: 'STOP', release: 'Release stop', type: 'Book title or topic', go: 'Search', where: 'Which section?', confirm: 'Call a librarian?', yes: 'Yes', no: 'No', moving: 'On my way (simulation)', arrived: 'Here we are! (simulation)', stopped: 'Emergency stop active', offline: 'Server unreachable', wait: 'One moment…', acc: 'Step-free', sim: 'Simulation', on: 'Mic/camera on', off: 'Mic off', again: 'Another question', hearing: 'Speak, I am listening', silent: 'I hear nothing: check the microphone in Windows settings', news: 'Events', none: 'No announcements yet', rate: 'Did you like the service?', thanks: 'Thank you!', sound: 'This is a sound test', info: 'Info', hours: 'Opening hours', address: 'Address', phone: 'Phone', services: 'Services', ask: 'Ask a question', listen: 'Listening…', unheard: 'I did not catch that, try again or type', online: 'Speech recognition runs through the browser and needs Internet', pick: 'A book for you', who: 'Who is the book for?', ages: ['6 – 8', '9 – 11', '12 – 15', 'Adult'], theme: 'What do you like to read?', none_book: 'No matching book for now, ask the librarian', take: 'To my phone', scan: 'Scan with your phone camera', here: 'You are here — follow the green line', demo: 'Sample map: the library map has not been entered yet' },
   };
   let lang = 'ar', open = false, busy = false, speaking = false, estop = false, moving = false, offline = false;
   let fixed = false, map = null, poller = null, idleTimer = null, wake = null, followRoute = false, happyUntil = 0;
   const t = k => L[lang][k];
   const voice = () => $('#statusText').textContent;          // state of the Gemini Live session
   const audible = () => voice() !== 'IDLE' && (window.slr1Voice?.speakingUntil || 0) > performance.now();
+  const CACHE_KEY = 'slr1_kiosk_cache';
+  let cache = {};
+  function loadCache() { try { cache = JSON.parse(localStorage.getItem(CACHE_KEY) || '{}') || {}; } catch (e) { cache = {}; } }
+  function saveCache() { try { localStorage.setItem(CACHE_KEY, JSON.stringify(cache)); } catch (e) { /* storage full */ } }
+  async function cacheCatalogue() {
+    if (window.slr1Net.offline) return;
+    const paths = {
+      books: '/api/books/search?limit=100', sections: '/api/library/sections', info: '/api/library/info',
+      map: '/api/v2/map', announcements: '/api/v2/announcements', stories: '/api/v2/stories'
+    };
+    const next = { saved: new Date().toISOString(), routes: cache.routes || {} };
+    await Promise.all(Object.entries(paths).map(async ([k, p]) => {
+      try { const d = await api(p); if (d) next[k] = d; } catch (e) { if (cache[k]) next[k] = cache[k]; }
+    }));
+    if (next.books?.items?.length) { cache = next; saveCache(); }
+  }
+  const normText = s => String(s || '').toLowerCase().replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+    .replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/[\u064b-\u0652]/g, '');
+  function localSearch(q) {
+    const words = normText(q).split(/\s+/).filter(Boolean);
+    const books = cache.books?.items || [];
+    return words.length ? books.filter(b => {
+      const hay = normText([b.title, b.author, b.shelf_code, b.section_code, b.section_name, b.keywords, b.subject, b.isbn].join(' '));
+      return words.every(w => hay.includes(w));
+    }) : books;
+  }
 
   const svgNS = 'http://www.w3.org/2000/svg';
   const face = document.createElementNS(svgNS, 'svg');
@@ -113,6 +139,12 @@ ${holo(662, 330, 138, 160, '<circle cx="50" cy="40" r="38"/><path d="M50 16V40L6
     return cur >= +m[1] * 60 + +m[2] && cur < +m[3] * 60 + +m[4];
   }
   async function refreshStatus() {
+    if (window.slr1Net.offline) {
+      statusPill.textContent = '📴 ' + t(cache.books?.items?.length ? 'offlineCatalog' : 'local');
+      const a = cache.announcements?.items?.[0];
+      ticker.textContent = a ? '📣 ' + title(a) : '';
+      return;
+    }
     try {
       const [info, ann, ai] = await Promise.all([
         api('/api/library/info'), api('/api/v2/announcements'), api('/api/v2/ai/status').catch(() => null)
@@ -193,13 +225,15 @@ ${holo(662, 330, 138, 160, '<circle cx="50" cy="40" r="38"/><path d="M50 16V40L6
   const title = a => (lang === 'ar' ? a.title_ar || a.title_fr : a.title_fr || a.title_ar);
   let notes = [], noteIndex = 0, lastTouch = performance.now();
   async function loadNotes() {
-    try { notes = (await api('/api/v2/announcements')).items; } catch (e) { notes = []; }
+    if (window.slr1Net.offline) { notes = cache.announcements?.items || []; return; }
+    try { notes = (await api('/api/v2/announcements')).items; } catch (e) { notes = cache.announcements?.items || []; }
   }
   async function news() {
     await loadNotes();
     let events = [], picks = [];
     try { events = (await api('/api/v2/activities')).items; } catch (e) { /* announcements are still shown */ }
-    try { picks = (await api('/api/books/search?limit=3')).items || []; } catch (e) { /* catalogue optional */ }
+    picks = window.slr1Net.offline ? (cache.books?.items || []).slice(0, 3)
+      : await api('/api/books/search?limit=3').then(d => d.items || []).catch(() => (cache.books?.items || []).slice(0, 3));
     show(h('h3', {}, '📣 ' + t('news')), ...(notes.length ? notes.map(a => h('div', { class: 'k-book', dir: 'auto' },
       h('strong', {}, title(a)), h('small', {}, [a.starts, a.ends].filter(Boolean).join(' → ')))) : []), ...(events.length ? events.map(a => h('div', { class: 'k-book', dir: 'auto' },
       h('strong', {}, title(a)), h('small', {}, `${a.day} ${a.time} · ${a.places_left ? a.places_left + ' ' + t('places') : t('full')}`),
@@ -215,7 +249,9 @@ ${holo(662, 330, 138, 160, '<circle cx="50" cy="40" r="38"/><path d="M50 16V40L6
     const box = h('div', { class: 'k-bookwall', id: 'kBookWall' }, h('p', {}, t('wait')));
     show(h('h3', {}, '📚 ' + t('bookWall')), box);
     try {
-      const items = (await api('/api/books/search?limit=24')).items || [];
+      const items = window.slr1Net.offline ? (cache.books?.items || []).slice(0, 24)
+        : (await api('/api/books/search?limit=24')).items || [];
+      if (!items.length) { box.textContent = t('offline'); return; }
       box.replaceChildren(...items.map(b => h('button', { type: 'button', class: 'k-booktile', onclick: () => openBook(b) },
         h('img', { src: base() + `/api/books/${b.id}/cover`, alt: '', loading: 'lazy' }),
         h('strong', { dir: 'auto' }, b.title), h('small', { dir: 'auto' }, b.author || ''))));
@@ -247,7 +283,8 @@ ${holo(662, 330, 138, 160, '<circle cx="50" cy="40" r="38"/><path d="M50 16V40L6
   async function storyteller() {
     stopStory();
     let items = [];
-    try { items = (await api('/api/v2/stories')).items || []; } catch (e) { /* offline */ }
+    if (window.slr1Net.offline) items = cache.stories?.items || [];
+    else try { items = (await api('/api/v2/stories')).items || []; } catch (e) { items = cache.stories?.items || []; }
     const about = window.slr1About?.[lang];
     if (about) items = [...items, { title_ar: about.title, title_fr: about.title,
       text_ar: about.text.join(' '), text_fr: about.text.join(' '), credit: '' }];
@@ -295,7 +332,7 @@ ${holo(662, 330, 138, 160, '<circle cx="50" cy="40" r="38"/><path d="M50 16V40L6
     say.textContent = '📣 ' + title(notes[noteIndex++ % notes.length]);
   }
   setInterval(attract, 8000);
-  setInterval(() => { if (open) { loadNotes(); refreshStatus(); } }, 60000);
+  setInterval(() => { if (open) { loadNotes(); refreshStatus(); cacheCatalogue(); } }, 60000);
   let gazing = null;
   root.addEventListener('pointerdown', e => {
     lastTouch = performance.now();
@@ -322,7 +359,9 @@ ${holo(662, 330, 138, 160, '<circle cx="50" cy="40" r="38"/><path d="M50 16V40L6
   function deafen() { const r = ear; ear = null; r?.abort(); state(); }
   async function info() {
     let d;
-    try { d = await api('/api/library/info'); offline = false; } catch (e) { offline = true; say.textContent = t('offline'); return state(); }
+    if (window.slr1Net.offline) d = cache.info;
+    else try { d = await api('/api/library/info'); offline = false; } catch (e) { d = cache.info; offline = true; }
+    if (!d) { say.textContent = t('offline'); return state(); }
     const answer = h('div', { id: 'kAnswer', dir: 'auto' });
     const input = h('input', { id: 'kAsk', placeholder: t('ask'), dir: 'auto', autocomplete: 'off' });
     const send = async () => {
@@ -560,6 +599,10 @@ ${holo(662, 330, 138, 160, '<circle cx="50" cy="40" r="38"/><path d="M50 16V40L6
   }
 
   async function ask(body) {
+    if (window.slr1Net.offline) {
+      const books = localSearch(body.text || '').slice(0, 8);
+      return { reply: books.length ? t('offlineCatalog') : t('none_book'), data: { books }, provider: 'cache', language: lang };
+    }
     busy = true; say.textContent = t('wait'); state();
     const started = performance.now();
     try {
@@ -610,6 +653,16 @@ ${holo(662, 330, 138, 160, '<circle cx="50" cy="40" r="38"/><path d="M50 16V40L6
   }, true);
   async function scanned(code) {
     touch();
+    if (window.slr1Net.offline) {
+      const clean = String(code || '').replace(/\D/g, '');
+      const hit = (cache.books?.items || []).find(b => String(b.isbn || '').replace(/\D/g, '') === clean)
+        || localSearch(code)[0];
+      if (hit) {
+        const row = b => bookCard(b.title, `${b.author || ''} · ${b.shelf_code || ''} · ${b.availability || ''}`, b.section_code, b.id);
+        show(h('h3', {}, '📖 ' + t('scanned')), row(hit)); celebrate(); speak(hit.title);
+      } else show(h('h3', {}, t('unknown')), h('p', { dir: 'ltr' }, code), button('🔎 ' + t('missing'), wishForm, 'k-send'));
+      return;
+    }
     try {
       const d = await api('/api/v2/scan?code=' + encodeURIComponent(code));
       const row = b => bookCard(b.title, `${b.author} · ${b.shelf_code} · ${b.availability}`, b.section_code, b.id);
@@ -623,6 +676,14 @@ ${holo(662, 330, 138, 160, '<circle cx="50" cy="40" r="38"/><path d="M50 16V40L6
     const go = async () => {
       if (!input.value.trim()) return;
       if (/^[\d\sXx-]{8,}$/.test(input.value.trim())) return scanned(input.value.trim());      // barcode typed or scanned
+      if (window.slr1Net.offline) {
+        const books = localSearch(input.value.trim()).slice(0, 8);
+        results.replaceChildren(...(books.length ? books.map(b => bookCard(b.title,
+          `${b.author || ''} · ${b.shelf_code || ''} · ${b.availability || ''}`, b.section_code, b.id))
+          : [h('p', {}, t('none_book'))]));
+        speak(books.length ? t('bookWall') : t('none_book'));
+        return;
+      }
       const r = await ask({ text: input.value.trim(), agent: 'book_search' });
       if (!r) return;
       const books = r.data.books || [];
@@ -634,6 +695,12 @@ ${holo(662, 330, 138, 160, '<circle cx="50" cy="40" r="38"/><path d="M50 16V40L6
     input.focus(); speak(t('type'));
   }
   async function chooseSection() {
+    if (window.slr1Net.offline && cache.sections?.items?.length) {
+      const items = cache.sections.items;
+      show(h('h3', {}, t('where')), h('label', {}, h('input', { type: 'checkbox', id: 'kAcc', style: 'width:auto' }), ' ♿ ' + t('acc')),
+        h('div', {}, items.map(s => button(s.name, () => guide(s.code)))));
+      speak(t('where')); return;
+    }
     try {
       const d = await api('/api/library/sections');
       show(h('h3', {}, t('where')), h('label', {}, h('input', { type: 'checkbox', id: 'kAcc', style: 'width:auto' }), ' ♿ ' + t('acc')),
@@ -675,9 +742,26 @@ ${holo(662, 330, 138, 160, '<circle cx="50" cy="40" r="38"/><path d="M50 16V40L6
   // Fixed robot: show the way from the desk to the shelf, floor by floor. Nothing moves.
   async function showWay(code, accessible) {
     try {
+      const rkey = code + ':' + accessible;
+      if (window.slr1Net.offline) {
+        map = cache.map || null;
+        const route = cache.routes?.[rkey];
+        if (!map) { say.textContent = t('offline'); return; }
+        if (!route) {
+          const box = h('div', {});
+          drawMap(box, { position: map.home, route: [map.points?.[code] || map.home] });
+          show(h('h3', {}, `🗺️ ${code}`), h('p', {}, '🔵 ' + t('here')), box); speak(code); return;
+        }
+        return showRoute(route);
+      }
       map = await api('/api/v2/map');
       const route = await api(`/api/v2/map/route?section=${encodeURIComponent(code)}&accessible=${accessible}`);
+      cache.routes = cache.routes || {}; cache.routes[rkey] = route; saveCache();
       offline = false;
+      return showRoute(route);
+    } catch (e) { say.textContent = e.message; }
+  }
+  function showRoute(route) {
       const floorsUsed = [...new Set(route.cells.map(c => c.floor))];
       const boxes = floorsUsed.map(id => {
         const cells = route.cells.filter(c => c.floor === id), box = h('div', {});
@@ -689,7 +773,6 @@ ${holo(662, 330, 138, 160, '<circle cx="50" cy="40" r="38"/><path d="M50 16V40L6
         h('p', { class: 'k-steps', dir: 'ltr' }, `${t('steps')} : ${routeSteps(route.cells).join(' · ')}`),
         route.demo_map ? h('p', {}, '⚠️ ' + t('demo')) : null, ...boxes);
       speak(t('here'));
-    } catch (e) { say.textContent = e.message; }
   }
   window.addEventListener('slr1:route', e => { if (open) showWay(e.detail, false); });
   window.addEventListener('slr1:scan', e => {
@@ -838,6 +921,7 @@ ${holo(662, 330, 138, 160, '<circle cx="50" cy="40" r="38"/><path d="M50 16V40L6
   });
   addEventListener('slr1net', () => {
     if (window.slr1Net.offline) { deafen(); if (voice() !== 'IDLE') $('#controlBtn').click(); }   // close any cloud voice session
+    else cacheCatalogue();
     if (open) { header(); controls(); home(); refreshStatus(); }
   });
   addEventListener('slr1mode', () => {
@@ -851,6 +935,7 @@ ${holo(662, 330, 138, 160, '<circle cx="50" cy="40" r="38"/><path d="M50 16V40L6
     document.querySelector('[data-tab="assistant"]').click();       // releases chat mic and vision camera
     open = true; look(); root.classList.add('open'); document.body.style.overflow = 'hidden'; setLang(window.slr1Lang.get()); loadNotes(); lastTouch = performance.now();
     history.replaceState(null, '', '#robot');
+    loadCache(); cacheCatalogue();
     loadMode().then(() => { controls(); poll(); refreshStatus(); }); poller = setInterval(poll, 700);
     try { wake = await navigator.wakeLock?.request('screen'); } catch (e) { /* screen may sleep */ }
   }
