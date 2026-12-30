@@ -11,12 +11,17 @@ SYSTEM = ("You are the assistant of a public library. Answer in {lang}, briefly.
 
 
 DEFAULTS = {"name": ("LIBRARY_NAME", "Bibliothèque publique OUANZAR ABDELKRIM de Saïda"),
+            "name_ar": ("LIBRARY_NAME_AR", "مكتبة المطالعة العمومية وانزار عبد الكريم بسعيدة"),
             "address": ("LIBRARY_ADDRESS", "Adresse à renseigner par l'établissement"),
+            "address_ar": ("LIBRARY_ADDRESS_AR", "العنوان يُحدَّد من طرف المكتبة"),
             "opening_hours": ("LIBRARY_HOURS", "Horaires à renseigner par l'établissement"),
+            "opening_hours_ar": ("LIBRARY_HOURS_AR", "أوقات العمل تُحدَّد من طرف المكتبة"),
             "phone": ("LIBRARY_PHONE", "À renseigner"),
             "email": ("LIBRARY_EMAIL", ""),
             "tutelle": ("LIBRARY_TUTELLE", ""),
-            "services": ("LIBRARY_SERVICES", "Consultation, recherche documentaire, activités culturelles")}
+            "tutelle_ar": ("LIBRARY_TUTELLE_AR", ""),
+            "services": ("LIBRARY_SERVICES", "Consultation, recherche documentaire, activités culturelles"),
+            "services_ar": ("LIBRARY_SERVICES_AR", "")}
 
 
 def library_info() -> dict:

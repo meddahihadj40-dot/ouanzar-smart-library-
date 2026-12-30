@@ -113,12 +113,17 @@ class LibraryCard(BaseModel):
     """Only the fields that are sent are changed; an empty value restores the default."""
     model_config = ConfigDict(extra="forbid")
     name: Optional[str] = Field(default=None, max_length=200)
+    name_ar: Optional[str] = Field(default=None, max_length=200)
     address: Optional[str] = Field(default=None, max_length=300)
+    address_ar: Optional[str] = Field(default=None, max_length=300)
     opening_hours: Optional[str] = Field(default=None, max_length=600)
+    opening_hours_ar: Optional[str] = Field(default=None, max_length=600)
     phone: Optional[str] = Field(default=None, max_length=60)
     email: Optional[str] = Field(default=None, max_length=120)
     tutelle: Optional[str] = Field(default=None, max_length=300)
+    tutelle_ar: Optional[str] = Field(default=None, max_length=300)
     services: Optional[str] = Field(default=None, max_length=600)
+    services_ar: Optional[str] = Field(default=None, max_length=600)
     robot_fixed: Optional[bool] = None
     local_mode: Optional[bool] = None
 
