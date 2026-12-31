@@ -15,6 +15,7 @@
 .video-caption{margin:.3rem 0 .8rem;color:#e2e8f0;line-height:1.7;font-size:1rem;min-height:2.8em}
 .video-bar{height:8px;border-radius:999px;background:#1e293b;overflow:hidden;margin:.5rem 0 1rem}
 .video-bar i{display:block;height:100%;background:linear-gradient(90deg,#34d399,#fde68a);transition:width .4s}
+.video-voice-info{font-size:.8rem;color:#94a3b8;margin:.3rem 0 .6rem;min-height:1.4em}
 @media(prefers-reduced-motion:reduce){.video-scene{animation:none}}
 header{margin-bottom:1.1rem}
 .tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.9rem}

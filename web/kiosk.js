@@ -169,35 +169,20 @@ ${holo(662, 330, 138, 160, '<circle cx="50" cy="40" r="38"/><path d="M50 16V40L6
     say.textContent = text;
     captionFlash();
     if (flag('slr1_silent') || !window.speechSynthesis || voice() !== 'IDLE') return;
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text.replace(/[•📖·]/g, ' '));
-    u.lang = { ar: 'ar-SA', fr: 'fr-FR', en: 'en-US' }[lang];
-    const all = speechSynthesis.getVoices();
-    const found = all.filter(x => !window.slr1Net.offline || x.localService)
-      .find(x => x.lang.toLowerCase().startsWith(lang) || x.lang.toLowerCase().startsWith(lang.slice(0, 2)));
-    if (found) u.voice = found;
-    u.onstart = () => { speaking = true; state(); };
-    u.onend = u.onerror = () => { speaking = false; state(); };
-    speechSynthesis.speak(u);
+    window.slr1Speak(text, lang, () => { speaking = true; state(); }, () => { speaking = false; state(); });
   }
   // A whole text: Gemini reads it if a conversation is open, otherwise the browser voice, sentence by sentence.
   function readAloud(lines) {
     if (flag('slr1_silent')) { say.textContent = lines.join(' '); captionFlash(); return; }
     if (voice() !== 'IDLE') { if (!window.slr1Narrator?.read(lines.join('\n'))) say.textContent = t('cutvoice'); return; }
     if (!window.speechSynthesis) return;
-    const all = speechSynthesis.getVoices();
-    const found = all.filter(x => !window.slr1Net.offline || x.localService)
-      .find(x => x.lang.toLowerCase().startsWith(lang) || x.lang.toLowerCase().startsWith(lang.slice(0, 2)));
-    speechSynthesis.cancel();
-    // Short pieces: some browsers cut a single long utterance after a few seconds.
-    lines.join(' ').match(/[^.!?؟]+[.!?؟]*/g).forEach(piece => {
-      const u = new SpeechSynthesisUtterance(piece.trim());
-      u.lang = { ar: 'ar-SA', fr: 'fr-FR', en: 'en-US' }[lang];
-      if (found) u.voice = found;
-      u.onstart = () => { speaking = true; state(); };
-      u.onend = u.onerror = () => { speaking = speechSynthesis.speaking; state(); };
-      speechSynthesis.speak(u);
-    });
+    const pieces = lines.join(' ').match(/[^.!?؟]+[.!?؟]*/g)?.map(x => x.trim()).filter(Boolean) || [];
+    let idx = 0;
+    const next = () => {
+      if (idx >= pieces.length) { speaking = false; state(); return; }
+      window.slr1Speak(pieces[idx++], lang, () => { speaking = true; state(); }, next);
+    };
+    next();
   }
   function show(...nodes) {
     if (ear) deafen();

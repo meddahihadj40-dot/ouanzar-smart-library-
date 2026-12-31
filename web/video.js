@@ -51,19 +51,36 @@
   const badge = h('span', { class: 'video-badge' });
   const bar = h('div', { class: 'video-bar' }, h('i', { id: 'videoFill' }));
   const playBtn = btn('⏸ Pause', () => toggle(), 'secondary');
-  const narrBtn = btn('🔊 Voix', () => { speakOn = !speakOn; narrBtn.textContent = speakOn ? '🔊 Voix' : '🔇 Voix'; if (!speakOn) speechSynthesis?.cancel(); }, 'secondary');
+  const narrBtn = btn('🔊 Voix', () => {
+    speakOn = !speakOn; narrBtn.textContent = speakOn ? '🔊 Voix' : '🔇 Voix';
+    if (!speakOn) speechSynthesis?.cancel(); else say(S[i]);
+    voiceStatus();
+  }, 'secondary');
   const prevBtn = btn('⏮', () => jump(i - 1), 'secondary');
   const nextBtn = btn('⏭', () => jump(i + 1), 'secondary');
+  const voiceInfo = h('p', { class: 'video-voice-info' });
 
+  function voiceStatus() {
+    const V = window.slr1Voices?.() || { find: () => null };
+    const v = V.find(lang());
+    if (!speakOn) return voiceInfo.textContent = '🔇 Narration désactivée · السرد معطّل';
+    if (v) return voiceInfo.textContent = `🔊 ${v.name} (${v.lang})`;
+    if (lang() === 'ar' && V.find('fr'))
+      return voiceInfo.textContent = '⚠️ الصوت العربي غير مثبّت → السرد بالفرنسية مع الترجمة العربية (Windows > Heure et langue > Voix)';
+    voiceInfo.textContent = '⚠️ Aucune voix disponible pour cette langue : sous-titres uniquement';
+  }
   function say(s) {
+    voiceStatus();
     if (!speakOn || !window.speechSynthesis) return;
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(titleText(s) + '. ' + capText(s));
-    u.lang = lang() === 'ar' ? 'ar-SA' : 'fr-FR';
-    const voices = speechSynthesis.getVoices().filter(x => !window.slr1Net?.offline || x.localService);
-    const v = voices.find(x => x.lang.toLowerCase().startsWith(lang().slice(0, 2)));
-    if (v) u.voice = v;
-    speechSynthesis.speak(u);
+    const V = window.slr1Voices?.() || { find: () => null };
+    const l = lang();
+    let v = V.find(l), text = titleText(s) + '. ' + capText(s);
+    if (!v && l === 'ar' && V.find('fr')) { v = V.find('fr'); text = s.fr + '. ' + s.capFr; }
+    if (!v) return;
+    const sentences = text.match(/[^.!?؟]+[.!?؟]*/g)?.map(x => x.trim()).filter(Boolean) || [text];
+    let idx = 0;
+    const next = () => { if (idx < sentences.length && speakOn) window.slr1Speak(sentences[idx++], v.lang, null, next); };
+    next();
   }
   function visual(s) {
     const mini = (label, tone) => h('div', { class: 'video-mini', style: `--v:c${tone}` }, label);
@@ -97,6 +114,7 @@
       h('div', { class: 'video-emoji' }, s.icon), visual(s)));
     $('#videoFill').style.width = `${((i + 1) / S.length) * 100}%`;
     playBtn.textContent = playing ? '⏸ Pause' : '▶ Lecture';
+    voiceStatus();
   }
   function schedule() {
     clearTimeout(timer);
@@ -118,7 +136,7 @@
   box.append(card('🎬 ' + (lang() === 'ar' ? 'فيديو تعريفي' : 'Vidéo explicative'),
     h('div', { class: 'video-wrap', id: 'slr1Video' }, stage, badge, title, caption, bar,
       h('div', { class: 'library-actions' }, prevBtn, playBtn, nextBtn, narrBtn,
-        btn('↻', () => { i = 0; playing = true; render(); say(S[0]); schedule(); }, 'secondary'))),
+        btn('↻', () => { i = 0; playing = true; render(); say(S[0]); schedule(); }, 'secondary')), voiceInfo),
     h('p', { class: 'notice' }, lang() === 'ar'
       ? 'فيديو تفاعلي بالصوت والترجمة بالعربية والفرنسية، يعمل دون إنترنت من خادم المكتبة.'
       : 'Vidéo interactive avec voix et sous-titres arabe/français, fonctionne hors ligne depuis le serveur de la bibliothèque.')));

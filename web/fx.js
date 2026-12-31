@@ -79,6 +79,32 @@
 })();
 
 (() => {
+  let voices = [], gen = 0;
+  const refresh = () => { try { voices = window.speechSynthesis?.getVoices() || []; } catch (e) { voices = []; } };
+  refresh();
+  try { window.speechSynthesis?.addEventListener?.('voiceschanged', refresh); } catch (e) { /* older browsers */ }
+  const findVoice = l => voices.find(v => v.lang.toLowerCase().startsWith(String(l || '').slice(0, 2))) || null;
+  window.slr1Voices = () => { refresh(); return { all: voices, find: findVoice }; };
+  window.slr1Speak = (text, lang, onStart, onDone) => {
+    const id = ++gen;
+    if (!window.speechSynthesis) { onDone?.(); return false; }
+    refresh();
+    const v = findVoice(lang);
+    if (!v) { onDone?.(); return false; }
+    window.speechSynthesis.cancel();
+    setTimeout(() => {
+      if (id !== gen) return;
+      const u = new SpeechSynthesisUtterance(String(text || '').replace(/[•📖·]/g, ' '));
+      u.lang = v.lang; u.voice = v;
+      u.onstart = () => { if (id === gen) onStart?.(); };
+      u.onend = u.onerror = () => { if (id === gen) onDone?.(); };
+      try { window.speechSynthesis.speak(u); } catch (e) { onDone?.(); }
+    }, 70);
+    return true;
+  };
+})();
+
+(() => {
   const mode = window.slr1Mode = { local: false, stt: false };
   mode.sync = async (root = '') => {
     try {
