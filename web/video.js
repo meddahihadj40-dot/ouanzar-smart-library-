@@ -5,6 +5,10 @@
   if (!box) return;
 
   const S = [
+    { icon: '🤖', ar: 'أهلاً بكم في مكتبة سعيدة الذكية', fr: 'Bienvenue à la bibliothèque intelligente de Saïda',
+      capAr: 'الروبوت SL-R1 يرحّب بكم: ابحثوا، اقرؤوا، استكشفوا… دون تعرّف على الوجوه.',
+      capFr: 'Le robot SL-R1 vous accueille : cherchez, lisez, explorez… sans reconnaissance faciale.',
+      voice: 'video-intro', color: '#0e7490' },
     { icon: '🏛️', ar: 'مرحباً بكم في مكتبة وانزار عبد الكريم بسعيدة', fr: 'Bienvenue à la bibliothèque OUANZAR ABDELKRIM de Saïda',
       capAr: 'واجهة موحّدة: وضع الكيوسك للمترجمين ووضع Console للإدارة.',
       capFr: 'Une interface unifiée : Mode Kiosque pour le public, Console pour l’équipe.',
@@ -59,6 +63,25 @@
   const prevBtn = btn('⏮', () => jump(i - 1), 'secondary');
   const nextBtn = btn('⏭', () => jump(i + 1), 'secondary');
   const voiceInfo = h('p', { class: 'video-voice-info' });
+  const heroImg = h('img', { class: 'video-hero', alt: 'Bibliothèque de Saïda · OUANZAR SL-R1' });
+  const fileIn = h('input', { type: 'file', accept: 'image/*', style: 'display:none', onchange: () => {
+    const f = fileIn.files?.[0]; if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      try { localStorage.setItem('slr1_video_hero', String(rd.result)); } catch (e) { /* storage full */ }
+      render(); say(S[i]);
+    };
+    rd.readAsDataURL(f);
+  } });
+  const imgBtn = btn('📷 Image', () => fileIn.click(), 'secondary');
+  const resetImgBtn = btn('↺', () => {
+    try { localStorage.removeItem('slr1_video_hero'); } catch (e) {}
+    render(); say(S[i]);
+  }, 'secondary');
+  const heroSrc = () => {
+    try { const c = localStorage.getItem('slr1_video_hero'); if (c) return c; } catch (e) {}
+    return window.slr1HeroSrc || 'saida-hero.svg';
+  };
 
   function voiceStatus() {
     const V = window.slr1Voices?.() || { find: () => null };
@@ -84,6 +107,10 @@
   }
   function visual(s) {
     const mini = (label, tone) => h('div', { class: 'video-mini', style: `--v:c${tone}` }, label);
+    if (s.voice === 'video-intro') {
+      heroImg.src = heroSrc();
+      return h('div', { class: 'video-hero-wrap' }, heroImg);
+    }
     if (s.voice === 'video-home') return h('div', { class: 'video-mock' },
       mini('🏛️ مكتبة سعيدة · Saïda'), h('div', { class: 'video-row' }, mini('🤖 Console'), mini('📺 Kiosque')),
       mini('🟢 Catalogue local actif'));
@@ -136,10 +163,14 @@
   box.append(card('🎬 ' + (lang() === 'ar' ? 'فيديو تعريفي' : 'Vidéo explicative'),
     h('div', { class: 'video-wrap', id: 'slr1Video' }, stage, badge, title, caption, bar,
       h('div', { class: 'library-actions' }, prevBtn, playBtn, nextBtn, narrBtn,
-        btn('↻', () => { i = 0; playing = true; render(); say(S[0]); schedule(); }, 'secondary')), voiceInfo),
+        btn('↻', () => { i = 0; playing = true; render(); say(S[0]); schedule(); }, 'secondary'),
+        imgBtn, resetImgBtn, fileIn), voiceInfo),
     h('p', { class: 'notice' }, lang() === 'ar'
       ? 'فيديو تفاعلي بالصوت والترجمة بالعربية والفرنسية، يعمل دون إنترنت من خادم المكتبة.'
       : 'Vidéo interactive avec voix et sous-titres arabe/français, fonctionne hors ligne depuis le serveur de la bibliothèque.')));
   render();
+  const serverHero = new Image();
+  serverHero.onload = () => { window.slr1HeroSrc = 'video-hero.jpg'; render(); };
+  serverHero.src = 'video-hero.jpg';
   addEventListener('slr1lang', () => { render(); if (playing) say(S[i]); });
 })();

@@ -16,6 +16,10 @@
 .video-bar{height:8px;border-radius:999px;background:#1e293b;overflow:hidden;margin:.5rem 0 1rem}
 .video-bar i{display:block;height:100%;background:linear-gradient(90deg,#34d399,#fde68a);transition:width .4s}
 .video-voice-info{font-size:.8rem;color:#94a3b8;margin:.3rem 0 .6rem;min-height:1.4em}
+.video-hero-wrap{width:min(100%,620px);border-radius:1rem;overflow:hidden;border:2px solid #c9a24b;box-shadow:0 0 3vmin #34d39955}
+.video-hero{display:block;width:100%;height:auto;animation:kenburns 12s ease-in-out infinite alternate}
+@keyframes kenburns{from{transform:scale(1)}to{transform:scale(1.08) translate(-1%,-1%)}}
+@media(prefers-reduced-motion:reduce){.video-hero{animation:none}}
 @media(prefers-reduced-motion:reduce){.video-scene{animation:none}}
 header{margin-bottom:1.1rem}
 .tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.9rem}

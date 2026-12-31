@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="OUANZAR SL-R1 dans la bibliothèque de Saïda">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a1936"/><stop offset=".55" stop-color="#123a6b"/><stop offset="1" stop-color="#081226"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".42" r=".55">
+      <stop offset="0" stop-color="#34d399" stop-opacity=".45"/><stop offset="1" stop-color="#34d399" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1e293b"/><stop offset="1" stop-color="#0f172a"/>
+    </linearGradient>
+    <pattern id="zellige" width="22" height="22" patternUnits="userSpaceOnUse">
+      <image href="zellige.png" width="22" height="22"/>
+    </pattern>
+  </defs>
+
+  <rect width="960" height="540" fill="url(#bg)"/>
+  <rect width="960" height="540" fill="url(#glow)"/>
+
+  <g opacity=".92">
+    <rect x="0" y="120" width="230" height="330" rx="8" fill="#0f1f3d" stroke="#c9a24b" stroke-width="3"/>
+    <rect x="730" y="120" width="230" height="330" rx="8" fill="#0f1f3d" stroke="#c9a24b" stroke-width="3"/>
+    <g id="shelves">
+      <rect x="18" y="140" width="194" height="8" fill="#b45309"/><rect x="18" y="220" width="194" height="8" fill="#b45309"/>
+      <rect x="18" y="300" width="194" height="8" fill="#b45309"/><rect x="18" y="380" width="194" height="8" fill="#b45309"/>
+      <rect x="748" y="140" width="194" height="8" fill="#b45309"/><rect x="748" y="220" width="194" height="8" fill="#b45309"/>
+      <rect x="748" y="300" width="194" height="8" fill="#b45309"/><rect x="748" y="380" width="194" height="8" fill="#b45309"/>
+    </g>
+    <g opacity=".95">
+      <rect x="28" y="152" width="18" height="68" fill="#0e7490"/><rect x="50" y="160" width="14" height="60" fill="#dc2626"/>
+      <rect x="68" y="150" width="20" height="70" fill="#d97706"/><rect x="92" y="164" width="16" height="56" fill="#059669"/>
+      <rect x="112" y="152" width="22" height="68" fill="#7c3aed"/><rect x="138" y="158" width="16" height="62" fill="#2563eb"/>
+      <rect x="158" y="150" width="18" height="70" fill="#e11d48"/><rect x="180" y="162" width="20" height="58" fill="#0d9488"/>
+      <rect x="758" y="152" width="20" height="68" fill="#b45309"/><rect x="782" y="160" width="16" height="60" fill="#0e7490"/>
+      <rect x="802" y="150" width="18" height="70" fill="#059669"/><rect x="824" y="164" width="22" height="56" fill="#dc2626"/>
+      <rect x="850" y="152" width="16" height="68" fill="#7c3aed"/><rect x="870" y="158" width="20" height="62" fill="#d97706"/>
+      <rect x="894" y="150" width="18" height="70" fill="#2563eb"/><rect x="916" y="162" width="14" height="58" fill="#059669"/>
+      <rect x="28" y="232" width="20" height="68" fill="#2563eb"/><rect x="52" y="240" width="16" height="60" fill="#d97706"/>
+      <rect x="72" y="232" width="18" height="68" fill="#059669"/><rect x="94" y="236" width="22" height="64" fill="#e11d48"/>
+      <rect x="120" y="230" width="16" height="70" fill="#0e7490"/><rect x="140" y="240" width="20" height="60" fill="#7c3aed"/>
+      <rect x="164" y="232" width="18" height="68" fill="#b45309"/><rect x="186" y="242" width="14" height="58" fill="#059669"/>
+      <rect x="758" y="232" width="18" height="68" fill="#0e7490"/><rect x="780" y="238" width="20" height="62" fill="#dc2626"/>
+      <rect x="804" y="232" width="16" height="68" fill="#d97706"/><rect x="824" y="240" width="18" height="60" fill="#2563eb"/>
+      <rect x="846" y="232" width="22" height="68" fill="#059669"/><rect x="872" y="238" width="16" height="62" fill="#7c3aed"/>
+      <rect x="892" y="232" width="18" height="68" fill="#b45309"/><rect x="914" y="240" width="16" height="60" fill="#e11d48"/>
+      <rect x="28" y="312" width="16" height="68" fill="#7c3aed"/><rect x="48" y="318" width="20" height="62" fill="#059669"/>
+      <rect x="72" y="312" width="18" height="68" fill="#dc2626"/><rect x="94" y="320" width="16" height="60" fill="#2563eb"/>
+      <rect x="114" y="312" width="22" height="68" fill="#d97706"/><rect x="140" y="318" width="18" height="62" fill="#0e7490"/>
+      <rect x="162" y="312" width="20" height="68" fill="#b45309"/><rect x="186" y="320" width="16" height="60" fill="#e11d48"/>
+      <rect x="758" y="312" width="20" height="68" fill="#059669"/><rect x="782" y="318" width="16" height="62" fill="#d97706"/>
+      <rect x="802" y="312" width="18" height="68" fill="#0e7490"/><rect x="824" y="320" width="22" height="60" fill="#7c3aed"/>
+      <rect x="850" y="312" width="16" height="68" fill="#dc2626"/><rect x="870" y="318" width="20" height="62" fill="#2563eb"/>
+      <rect x="894" y="312" width="18" height="68" fill="#b45309"/><rect x="916" y="320" width="14" height="60" fill="#059669"/>
+    </g>
+  </g>
+
+  <path d="M0 450H960V540H0Z" fill="url(#floor)"/>
+  <ellipse cx="480" cy="452" rx="150" ry="20" fill="#000" opacity=".55"/>
+
+  <svg x="345" y="118" width="270" height="340" viewBox="30 55 780 1235">
+    <image href="robot_body.webp" width="840" height="1308"/>
+    <circle class="ring" cx="420" cy="608" r="40" fill="#060a12" stroke="#34d399" stroke-width="7"/>
+    <circle cx="420" cy="608" r="26" fill="#34d399" opacity=".9"/>
+    <path class="base" d="M262 1140Q420 1196 578 1140" fill="none" stroke="#34d399" stroke-width="9" stroke-linecap="round"/>
+    <g><image href="robot_arm.webp" width="840" height="1308"/></g>
+    <g><image href="robot_head.webp" width="840" height="1308"/>
+      <ellipse cx="357" cy="222" rx="29" ry="36" fill="#34d399" filter="drop-shadow(0 0 18px #34d399)"/>
+      <ellipse cx="483" cy="222" rx="29" ry="36" fill="#34d399" filter="drop-shadow(0 0 18px #34d399)"/>
+      <path d="M378 294Q420 328 462 294" fill="none" stroke="#34d399" stroke-width="12" stroke-linecap="round"/>
+    </g>
+  </svg>
+
+  <rect width="960" height="22" fill="url(#zellige)"/>
+  <rect y="518" width="960" height="22" fill="url(#zellige)"/>
+  <rect x="6" y="28" width="948" height="76" rx="12" fill="#0f172a" opacity=".82" stroke="#c9a24b" stroke-width="2"/>
+  <text x="480" y="58" text-anchor="middle" fill="#fde68a" font-family="sans-serif" font-size="18" font-weight="700">مديرية الثقافة و الفنون لولاية سعيدة</text>
+  <text x="480" y="86" text-anchor="middle" fill="#fff" font-family="sans-serif" font-size="22" font-weight="800">مكتبة المطالعة العمومية وانزار عبد الكريم بسعيدة</text>
+  <rect x="392" y="470" width="176" height="34" rx="17" fill="#0e7490" stroke="#67e8f9" stroke-width="2"/>
+  <text x="480" y="493" text-anchor="middle" fill="#fff" font-family="monospace" font-size="17" font-weight="800">OUANZAR · SL-R1</text>
+</svg>
