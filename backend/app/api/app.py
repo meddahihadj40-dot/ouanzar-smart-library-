@@ -86,7 +86,7 @@ def index():
 
 @app.get("/{name}", include_in_schema=False)
 def asset(name: str):
-    allowed = {"app.js": "text/javascript", "extra.js": "text/javascript", "app.css": "text/css", "kiosk.js": "text/javascript", "kiosk.css": "text/css", "fx.js": "text/javascript", "about.js": "text/javascript", "community.js": "text/javascript", "ouanzar.webp": "image/webp",
+    allowed = {"app.js": "text/javascript", "extra.js": "text/javascript", "app.css": "text/css", "kiosk.js": "text/javascript", "kiosk.css": "text/css", "fx.js": "text/javascript", "about.js": "text/javascript", "community.js": "text/javascript", "video.js": "text/javascript", "ouanzar.webp": "image/webp",
                "robot_head.webp": "image/webp", "robot_arm.webp": "image/webp", "robot_body.webp": "image/webp"}
     if name not in allowed:
         from fastapi import HTTPException

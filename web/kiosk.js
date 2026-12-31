@@ -1001,6 +1001,7 @@ ${holo(662, 330, 138, 160, '<circle cx="50" cy="40" r="38"/><path d="M50 16V40L6
       toggle('◐ ' + t('contrast'), 'slr1_contrast', 'k-contrastb'), toggle('🛠 ' + t('diagb'), 'slr1_diag', 'k-diagb'),
       button('🧒 ' + t('youth'), () => { drawer.hidden = true; youth(); }, 'k-youthb'),
       button('📖 ' + t('assisted'), () => { drawer.hidden = true; assisted(); }, 'k-assistedb'),
+      button('🎬 Vidéo', () => { drawer.hidden = true; stop(); document.querySelector('[data-tab="video"]')?.click(); }, 'k-tour'),
       button('▶ ' + t('tour'), () => { drawer.hidden = true; tour(); }, 'k-tour'));
   }
   // Guided tour for visitors and open days; any touch ends it and leaves a clean welcome screen.

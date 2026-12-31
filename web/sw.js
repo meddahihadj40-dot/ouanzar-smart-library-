@@ -1,6 +1,6 @@
 const CACHE = 'ouanzar-slr1-v4';
 const ASSETS = ['./', './index.html', './app.css', './kiosk.css', './zellige.css', './zellige.png',
-  './app.js', './extra.js', './community.js', './fx.js', './about.js', './kiosk.js', './enrich.js',
+  './app.js', './extra.js', './community.js', './fx.js', './about.js', './kiosk.js', './enrich.js', './video.js',
   './manifest.json', './icons/icon-192.png', './icons/icon-512.png'];
 const API_CACHE = 'ouanzar-api-v1';
 
