@@ -9,7 +9,7 @@ from .. import config, demo, maintenance, importer
 from ..agents.services import inventory_report, inventory_scan, pending_requests
 from ..ai.providers import router as ai_router
 from ..db import (AssistanceRequest, AuditLog, Book, BookRequest, Interaction, Loan, Reader, SessionLocal, Section,
-                  User, now)
+                  Setting, User, now)
 from ..robot.physical import physical
 from ..robot.sim import simulator
 from ..security import audit, hash_password, limit, make_token, require, verify_password
@@ -246,3 +246,56 @@ def backup(p: dict = Depends(require("admin"))):
         raise HTTPException(501, str(e))
     audit(p["sub"], "backup", path.name)
     return {"file": path.name}
+
+
+class OllamaModelIn(BaseModel):
+    model: str = Field(default="", max_length=60, pattern=r"^$|^[\w.:-]{2,60}$")
+
+
+def ollama_status() -> dict:
+    local = ai_router.local
+    available = local.healthy()
+    return {"url": local.url, "configured": local.configured(), "available": available,
+            "model": local.model or None, "installed": local.installed_models(),
+            "hint": "" if available else "Installez Ollama (ollama.com) et lancez « ollama serve » sur ce PC."}
+
+
+@router.get("/ollama")
+def ollama_info(p: dict = Depends(require("librarian"))):
+    return ollama_status()
+
+
+@router.put("/ollama")
+def ollama_select(body: OllamaModelIn, p: dict = Depends(require("librarian"))):
+    model = body.model.strip()
+    if model and model not in ollama_status()["installed"]:
+        raise HTTPException(404, "Modèle Ollama non installé")
+    with SessionLocal() as db:
+        db.merge(Setting(key="ai.ollama_model", value=model))
+        db.commit()
+    ai_router._health = None
+    audit(p["sub"], "ollama.select", model or "(désactivé)")
+    return ollama_status()
+
+
+@router.post("/ollama/pull")
+def ollama_pull(body: OllamaModelIn, p: dict = Depends(require("admin"))):
+    import shutil, subprocess
+    model = body.model.strip()
+    if not model:
+        raise HTTPException(422, "Nom du modèle requis")
+    exe = shutil.which("ollama")
+    if not exe:
+        raise HTTPException(503, "Ollama n'est pas installé sur ce serveur (ollama.com).")
+    try:
+        r = subprocess.run([exe, "pull", model], capture_output=True, text=True, timeout=600)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        raise HTTPException(503, f"Téléchargement impossible : {type(e).__name__}")
+    if r.returncode:
+        raise HTTPException(400, (r.stderr or r.stdout)[-300:])
+    with SessionLocal() as db:
+        db.merge(Setting(key="ai.ollama_model", value=model))
+        db.commit()
+    ai_router._health = None
+    audit(p["sub"], "ollama.pull", model)
+    return ollama_status()

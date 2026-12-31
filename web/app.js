@@ -408,6 +408,27 @@
     const ok = !!window.slr1Auth.token && !!page('admin')?.classList.contains('active');
     if (ok) document.body.dataset.adminTech = '1'; else delete document.body.dataset.adminTech;
   }
+  function ollamaCard() {
+    const out = h('p', { class: 'notice', id: 'ollamaOut' });
+    const box = h('div', { class: 'row' });
+    const modelIn = field('ollamaModel', 'ex. qwen2.5:3b');
+    const load = run(out, async () => {
+      const d = await api('/api/v2/ollama');
+      out.textContent = d.available
+        ? `🟢 Ollama actif · ${d.url} · modèle : ${d.model || 'aucun'} · installés : ${d.installed.join(', ') || 'aucun'}`
+        : `⚪ Ollama indisponible · ${d.hint}`;
+      box.replaceChildren(...d.installed.map(m => btn(m + (m === d.model ? ' ✓' : ''), run(out, async () => {
+        await api('/api/v2/ollama', { method: 'PUT', json: { model: m } }); load();
+      }), 'secondary')));
+    });
+    load();
+    return card('🦙 Ollama · IA locale',
+      h('div', { class: 'row' }, btn('Actualiser', load, 'secondary'), modelIn,
+        btn('Télécharger le modèle', run(out, async () => {
+          await api('/api/v2/ollama/pull', { method: 'POST', json: { model: modelIn.value.trim() } }); load();
+        }), 'secondary')),
+      box, out);
+  }
   function renderAdmin() {
     syncTech();
     const p = page('admin');
@@ -444,7 +465,7 @@
           await api(`/api/v2/loans/${+$('#loanId').value}/return`, { method: 'POST' }); msg.textContent = 'Retour enregistré';
         }), 'secondary')),
         msg),
-      adminOut);
+      ollamaCard(), adminOut);
     window.slr1.adminExtra?.(p);
     refreshPhysical();
     dashboard().catch(e => report(msg, e));

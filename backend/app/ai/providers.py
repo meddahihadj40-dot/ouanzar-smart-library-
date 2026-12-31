@@ -22,10 +22,20 @@ class Ollama:
 
     @property
     def model(self):
-        return config.env("OLLAMA_MODEL", "")
+        from ..db import SessionLocal, Setting
+        with SessionLocal() as s:
+            row = s.get(Setting, "ai.ollama_model")
+        return row.value if row and row.value else config.env("OLLAMA_MODEL", "")
 
     def configured(self) -> bool:
         return bool(self.model)
+
+    def installed_models(self) -> list[str]:
+        try:
+            with self._client(2) as c:
+                return [m["name"] for m in c.get(f"{self.url}/api/tags").raise_for_status().json().get("models", [])]
+        except (httpx.HTTPError, ValueError, KeyError):
+            return []
 
     def _client(self, timeout):
         return httpx.Client(timeout=timeout, transport=self.transport, trust_env=False)
@@ -164,7 +174,8 @@ class Router:
         if refresh or self._health is None or time.monotonic() - self._at > 30:
             local, cloud = self.local.healthy(), self.cloud.healthy()
             self._health = {
-                "local": {"configured": self.local.configured(), "available": local, "model": self.local.model or None},
+                "local": {"configured": self.local.configured(), "available": local, "model": self.local.model or None,
+                          "url": self.local.url, "models": self.local.installed_models()},
                 "cloud": {"configured": self.cloud.configured(), "available": cloud, "model": self.cloud.model},
                 "mode": "hybrid" if local and cloud else "cloud" if cloud else "local" if local else "basic",
                 "privacy_local_only": config.env_bool("PRIVACY_LOCAL_ONLY"),

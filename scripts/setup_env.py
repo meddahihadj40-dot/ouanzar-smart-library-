@@ -1,11 +1,20 @@
-import os
+import os, shutil, subprocess
 from pathlib import Path
 
 p = Path(__file__).resolve().parents[1] / ".env"
 if not p.exists():
     p.write_text((p.parent / ".env.example").read_text(encoding="utf-8-sig"), encoding="utf-8")
+model = ""
+exe = shutil.which("ollama")
+if exe:
+    try:
+        out = subprocess.run([exe, "list"], capture_output=True, text=True, timeout=10).stdout.splitlines()[1:]
+        names = [line.split()[0] for line in out if line.strip()]
+        model = "qwen2.5:3b" if "qwen2.5:3b" in names else (names[0] if names else "")
+    except (OSError, subprocess.SubprocessError):
+        pass
 updates = {
-    "OLLAMA_MODEL": "qwen2.5:3b",
+    "OLLAMA_MODEL": model,
     "GEMINI_API_KEY": os.environ.get("SLR1_SETUP_GEMINI_KEY", ""),
     "GEMINI_MODEL": "gemini-3.8-flash",
     "GEMINI_LIVE_MODEL": "gemini-3.8-live",
