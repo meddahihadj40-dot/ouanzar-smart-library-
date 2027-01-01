@@ -106,7 +106,12 @@
 
 (() => {
   const mode = window.slr1Mode = { local: false, stt: false };
-  mode.sync = async (root = '') => {
+  const apiRoot = () => {
+    let saved = '';
+    try { saved = localStorage.getItem('slr1_api_base') || ''; } catch (e) { /* private window */ }
+    return (document.getElementById('apiBaseUrl')?.value || saved).replace(/\/$/, '');
+  };
+  mode.sync = async (root = apiRoot()) => {
     try {
       const r = await fetch(root + '/api/library/info');
       if (!r.ok) return null;
@@ -144,4 +149,27 @@
     const status = document.getElementById('statusText')?.textContent;
     if (status && status !== 'IDLE' && status !== 'ERROR') document.getElementById('controlBtn').click();
   });
+})();
+
+(() => {
+  const TABS = ['assistant', 'chat', 'map', 'robot', 'kids', 'reader', 'vision', 'enrich', 'video'];
+  window.slr1UI = {
+    tabs: TABS,
+    tab(name) {
+      const key = String(name || '').toLowerCase();
+      if (!TABS.includes(key)) return false;
+      const b = document.querySelector(`#tabs button[data-tab="${key}"]`);
+      if (!b) return false;
+      window.slr1Kiosk?.close();
+      b.click();
+      b.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+      return true;
+    },
+    silent(on) {
+      const value = !!on;
+      try { localStorage.setItem('slr1_silent', value ? '1' : '0'); } catch (e) { /* private window */ }
+      document.querySelector('#kiosk .k-silentb')?.setAttribute('aria-pressed', String(value));
+      return value;
+    }
+  };
 })();

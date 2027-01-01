@@ -1069,5 +1069,19 @@ ${holo(662, 330, 138, 160, '<circle cx="50" cy="40" r="38"/><path d="M50 16V40L6
     if (rows.length) { followRoute = false; show(...rows.map(r => bookCard(r.querySelector('strong').textContent, [...r.querySelectorAll('small')].map(s => s.textContent).join(' · ')))); }
   }).observe($('#catalogResults'), { childList: true });
 
+  const VIEWS = { home, find: findBook, pick, wall: bookWall, about: biography, story: storyteller,
+    quiz, news, info, map: themedRoutes, settings, youth, visit: visitUs, tour };
+  window.slr1Kiosk = {
+    views: Object.keys(VIEWS),
+    open: start,
+    close: stop,
+    async show(view) {
+      const fn = VIEWS[String(view || '').toLowerCase()];
+      if (!fn || !open) return false;
+      touch();
+      await fn();
+      return true;
+    }
+  };
   if (location.hash === '#robot') start();
 })();

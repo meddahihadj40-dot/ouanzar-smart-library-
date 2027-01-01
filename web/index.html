@@ -759,8 +759,28 @@
         updateTools();
         return { status: 'success', location, temperature: temp, condition };
       }
-      
+
       const args = fc.args || {};
+      if (fc.name === 'openTab') {
+        const tab = String(args.tab || '').toLowerCase();
+        return window.slr1UI?.tab(tab)
+          ? { status: 'success', tab }
+          : { status: 'error', message: 'Onglet non autorisé ou introuvable' };
+      }
+      if (fc.name === 'openRobotScreen') {
+        await window.slr1Kiosk?.open();
+        const view = String(args.view || 'home').toLowerCase();
+        const shown = view === 'home' || await window.slr1Kiosk?.show(view);
+        return { status: 'success', screen: 'robot', view: shown ? view : 'home' };
+      }
+      if (fc.name === 'closeRobotScreen') {
+        window.slr1Kiosk?.close();
+        return { status: 'success', screen: 'closed' };
+      }
+      if (fc.name === 'setSilentMode') {
+        const on = typeof args.enabled === 'boolean' ? args.enabled : String(args.enabled || '').toLowerCase() === 'true';
+        return { status: 'success', silent: window.slr1UI?.silent(on) };
+      }
       const api = state.apiBaseUrl.replace(/\/$/, '');
       const getJson = async (path) => {
         const response = await fetch(api + path);
@@ -1031,7 +1051,7 @@
             speechConfig: {
               voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Kore' } }
             },
-            systemInstruction: `Tu es OUANZAR SMART LIBRARY ROBOT SL-R1, assistant vocal intelligent de la Bibliothèque publique OUANZAR ABDELKRIM de Saïda (en arabe : مكتبة المطالعة العمومية وانزار عبد الكريم بسعيدة). Tu peux recevoir audio et images via Gemini Live. ${LANGUAGE_RULE[window.slr1Lang?.get() || 'ar']} Sois accueillant, précis et concis. Pour toute question sur le catalogue, les livres, les emplacements, les horaires ou les services, utilise les outils de bibliothèque et ne fabrique jamais de disponibilité, de cote ou d'emplacement. Si le catalogue ne donne pas l'information, dis-le clairement et propose l'aide du bibliothécaire. ${window.slr1Fixed ? 'Tu es un robot fixe installé à l\'accueil : tu ne te déplaces pas. Pour indiquer un rayon, utilise navigateToSection, qui affiche le chemin sur le plan à l\'écran.' : 'Pour naviguer, utilise navigateToSection mais précise que dans cette version logicielle la demande est simulée et qu\'aucun déplacement physique n\'est effectué.'} Les outils setAlarm et getWeather sont conservés comme fonctions héritées; getWeather renvoie une démonstration et ne constitue pas une météo réelle. Ne prétends jamais avoir scanné un code-barres si le lecteur n'est pas connecté. Sur la personne dont la bibliothèque porte le nom, n'affirme que ce qui figure dans ce texte : ${window.slr1About?.ar.text.join(' ') || ''}`,
+            systemInstruction: `Tu es OUANZAR SMART LIBRARY ROBOT SL-R1, assistant vocal intelligent de la Bibliothèque publique OUANZAR ABDELKRIM de Saïda (en arabe : مكتبة المطالعة العمومية وانزار عبد الكريم بسعيدة). Tu peux recevoir audio et images via Gemini Live. ${LANGUAGE_RULE[window.slr1Lang?.get() || 'ar']} Sois accueillant, précis et concis. Pour toute question sur le catalogue, les livres, les emplacements, les horaires ou les services, utilise les outils de bibliothèque et ne fabrique jamais de disponibilité, de cote ou d'emplacement. Si le catalogue ne donne pas l'information, dis-le clairement et propose l'aide du bibliothécaire. ${window.slr1Fixed ? 'Tu es un robot fixe installé à l\'accueil : tu ne te déplaces pas. Pour indiquer un rayon, utilise navigateToSection, qui affiche le chemin sur le plan à l\'écran.' : 'Pour naviguer, utilise navigateToSection mais précise que dans cette version logicielle la demande est simulée et qu\'aucun déplacement physique n\'est effectué.'} Les outils openTab, openRobotScreen, closeRobotScreen et setSilentMode te permettent de piloter l'interface à la demande du visiteur (ouvrir une page, l'écran robot, une vue ou le mode silencieux) ; n'ouvre jamais l'onglet d'administration et ne modifie aucun réglage du personnel. Les outils setAlarm et getWeather sont conservés comme fonctions héritées; getWeather renvoie une démonstration et ne constitue pas une météo réelle. Ne prétends jamais avoir scanné un code-barres si le lecteur n'est pas connecté. Sur la personne dont la bibliothèque porte le nom, n'affirme que ce qui figure dans ce texte : ${window.slr1About?.ar.text.join(' ') || ''}`,
             tools: [{
               functionDeclarations: [
                 { name:'searchBook', behavior:'BLOCKING', description:'Search the public library catalogue by title, author, ISBN or subject. Use this when a reader asks for a book.', parameters:{type:'OBJECT',properties:{query:{type:'STRING',description:'Search terms from the reader'}},required:['query']} },
@@ -1043,6 +1063,10 @@
                 { name:'navigateToSection', behavior:'BLOCKING', description:'Request the robot navigation system to go to a library section. In this software-only version it records a simulated request; never claim the robot physically moved.', parameters:{type:'OBJECT',properties:{section:{type:'STRING',description:'Exact section name or code'}},required:['section']} },
                 { name:'readBookBarcode', behavior:'BLOCKING', description:'Look up a book barcode/ISBN, or open the robot camera to scan a barcode or shelf label when no code is given.', parameters:{type:'OBJECT',properties:{barcode:{type:'STRING',description:'Barcode or ISBN, if already known'}}} },
                 { name:'manageInventory', behavior:'BLOCKING', description:'Request an inventory scan workflow for a library section.', parameters:{type:'OBJECT',properties:{section:{type:'STRING',description:'Section code'}},required:['section']} },
+                { name:'openTab', behavior:'BLOCKING', description:'Open a public page of the web interface. Allowed tabs: assistant, chat, map, robot, kids, reader, vision, enrich, video. Never opens the Admin tab.', parameters:{type:'OBJECT',properties:{tab:{type:'STRING',description:'Tab name from the allowed list'}},required:['tab']} },
+                { name:'openRobotScreen', behavior:'BLOCKING', description:'Show the full-screen robot touch interface, optionally on a specific view: home, find, pick, wall, about, story, quiz, news, info, map, settings, youth, visit, tour.', parameters:{type:'OBJECT',properties:{view:{type:'STRING',description:'Optional view name from the allowed list'}}} },
+                { name:'closeRobotScreen', behavior:'BLOCKING', description:'Close the full-screen robot touch interface and return to the main page.', parameters:{type:'OBJECT',properties:{}} },
+                { name:'setSilentMode', behavior:'BLOCKING', description:'Enable or disable silent mode (text only, no spoken output) on the robot screen.', parameters:{type:'OBJECT',properties:{enabled:{type:'BOOLEAN',description:'true for silent mode, false for spoken output'}},required:['enabled']} },
                 {
                   name: 'setAlarm', behavior: 'BLOCKING',
                   description: 'Règle une alarme à une heure spécifique.',
