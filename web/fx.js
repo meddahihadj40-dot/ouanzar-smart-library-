@@ -153,12 +153,13 @@
 
 (() => {
   const TABS = ['assistant', 'chat', 'map', 'robot', 'kids', 'reader', 'vision', 'enrich', 'video'];
-  window.slr1UI = {
+  const $ = s => document.querySelector(s);
+  const ui = window.slr1UI = {
     tabs: TABS,
     tab(name) {
       const key = String(name || '').toLowerCase();
       if (!TABS.includes(key)) return false;
-      const b = document.querySelector(`#tabs button[data-tab="${key}"]`);
+      const b = $(`#tabs button[data-tab="${key}"]`);
       if (!b) return false;
       window.slr1Kiosk?.close();
       b.click();
@@ -168,8 +169,102 @@
     silent(on) {
       const value = !!on;
       try { localStorage.setItem('slr1_silent', value ? '1' : '0'); } catch (e) { /* private window */ }
-      document.querySelector('#kiosk .k-silentb')?.setAttribute('aria-pressed', String(value));
+      $('#kiosk .k-silentb')?.setAttribute('aria-pressed', String(value));
       return value;
     }
+  };
+  const kioskView = async (view, arg = '') => {
+    await window.slr1Kiosk?.open();
+    return (await window.slr1Kiosk?.show(view, arg)) ? `robot:${view}` : 'robot:home';
+  };
+  const setFlag = (key, on) => {
+    try { localStorage.setItem(key, on ? '1' : '0'); } catch (e) { /* private window */ }
+    const b = $(`#kiosk .${key === 'slr1_big' ? 'k-bigb' : 'k-contrastb'}`);
+    if (b) b.setAttribute('aria-pressed', String(!!on));
+  };
+  const ACTIONS = {
+    home: () => { window.slr1Kiosk?.close(); return ui.tab('assistant'); },
+    search(v) {
+      if (!ui.tab('assistant')) return false;
+      const input = $('#bookSearch'); if (!input) return false;
+      input.value = String(v || '').trim();
+      $('#searchBookBtn')?.click();
+      return true;
+    },
+    sections: () => { if (!ui.tab('assistant')) return false; $('#showSectionsBtn')?.click(); return true; },
+    libraryinfo: () => { if (!ui.tab('assistant')) return false; $('#libraryInfoBtn')?.click(); return true; },
+    route: async v => { if (!ui.tab('map')) return false; await window.slr1?.showRoute(String(v || '').trim()); return true; },
+    mapsearch: async v => {
+      if (!ui.tab('map')) return false;
+      const input = $('#mapSearch'); if (!input) return false;
+      input.value = String(v || '').trim();
+      await window.slr1?.mapSearch();
+      return true;
+    },
+    chat: v => {
+      if (!ui.tab('chat')) return false;
+      const text = String(v || '').trim();
+      if (text) window.slr1?.askText(text);
+      return true;
+    },
+    kidsquiz: () => { if (!ui.tab('kids')) return false; window.slr1?.kidsQuiz(); return true; },
+    kidsstories: () => { if (!ui.tab('kids')) return false; window.slr1?.kidsStories(); return true; },
+    vision: async v => {
+      if (!ui.tab('vision')) return false;
+      const mode = String(v || 'camera').toLowerCase();
+      if (mode === 'off') { window.slr1?.camOff(); return true; }
+      await window.slr1?.camOn();
+      if (mode === 'cover') await window.slr1?.cover();
+      return true;
+    },
+    favorites: () => { window.slr1Enrich?.build(); return ui.tab('enrich'); },
+    reader: () => ui.tab('reader'),
+    video: v => {
+      if (!ui.tab('video')) return false;
+      const vid = window.slr1Video; if (!vid) return false;
+      const mode = String(v || 'play').toLowerCase();
+      if (mode === 'play' && !vid.playing) vid.toggle();
+      else if (mode === 'pause' && vid.playing) vid.toggle();
+      else if (mode === 'next') vid.jump(vid.index + 1);
+      else if (mode === 'prev') vid.jump(vid.index - 1);
+      else if (mode === 'restart') vid.jump(0);
+      return true;
+    },
+    display: v => {
+      const mode = String(v || '').toLowerCase();
+      if (mode === 'big') setFlag('slr1_big', true);
+      else if (mode === 'contrast') setFlag('slr1_contrast', true);
+      else if (mode === 'normal') { setFlag('slr1_big', false); setFlag('slr1_contrast', false); }
+      else return false;
+      return true;
+    },
+    silent: v => { ui.silent(typeof v === 'boolean' ? v : !['off', 'false', '0'].includes(String(v || '').toLowerCase())); return true; },
+    quiz: () => kioskView('quiz'),
+    stories: () => kioskView('story'),
+    about: () => kioskView('about'),
+    wall: () => kioskView('wall'),
+    pick: () => kioskView('pick'),
+    news: () => kioskView('news'),
+    youth: () => kioskView('youth'),
+    visit: () => kioskView('visit'),
+    whereami: () => kioskView('whereami'),
+    themedroutes: () => kioskView('themes'),
+    wish: () => kioskView('wish'),
+    enrol: v => kioskView('enrol', v),
+    assisted: v => kioskView('assisted', v),
+    librarian: () => kioskView('librarian'),
+    settings: () => kioskView('settings'),
+    tour: () => kioskView('tour'),
+    diagnostic: () => kioskView('diagnostic'),
+    testsound: () => kioskView('testSound')
+  };
+  ui.actions = Object.keys(ACTIONS);
+  ui.run = async (action, value = '') => {
+    const key = String(action || '').toLowerCase();
+    const fn = Object.prototype.hasOwnProperty.call(ACTIONS, key) ? ACTIONS[key] : null;
+    if (!fn) return { status: 'error', message: 'Action non autorisée' };
+    try {
+      return (await fn(value)) ? { status: 'success', action: key } : { status: 'error', message: 'Action indisponible' };
+    } catch (e) { return { status: 'error', message: String(e?.message || e) }; }
   };
 })();

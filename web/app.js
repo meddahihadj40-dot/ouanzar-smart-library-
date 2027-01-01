@@ -497,7 +497,8 @@
       btn('🧒 Un roman pour enfants', () => askText('Recommande-moi un roman pour enfants'), 'secondary'),
       btn('🕘 Horaires d’ouverture', () => askText('Quels sont les horaires de la bibliothèque ?'), 'secondary'))));
   initialCatalogue();
-  window.slr1 = { $, h, card, btn, select, field, page, api, base, report, askText };
+  window.slr1 = { $, h, card, btn, select, field, page, api, base, report, askText,
+    showRoute, mapSearch, kidsQuiz, kidsStories, camOn, camOff, cover, sim, loadMap };
   renderAdmin();
   addEventListener('DOMContentLoaded', () => window.slr1Mode?.sync(base()));
 

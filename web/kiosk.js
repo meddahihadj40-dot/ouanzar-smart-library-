@@ -1070,15 +1070,30 @@ ${holo(662, 330, 138, 160, '<circle cx="50" cy="40" r="38"/><path d="M50 16V40L6
   }).observe($('#catalogResults'), { childList: true });
 
   const VIEWS = { home, find: findBook, pick, wall: bookWall, about: biography, story: storyteller,
-    quiz, news, info, map: themedRoutes, settings, youth, visit: visitUs, tour };
+    quiz, news, info, map: themedRoutes, settings, youth, visit: visitUs, tour, whereami: whereAmI,
+    themes: themedRoutes, librarian, diagnostic, testsound: testSound, wish: wishForm };
   window.slr1Kiosk = {
-    views: Object.keys(VIEWS),
+    views: Object.keys(VIEWS).concat(['enrol', 'assisted']),
     open: start,
     close: stop,
-    async show(view) {
-      const fn = VIEWS[String(view || '').toLowerCase()];
-      if (!fn || !open) return false;
+    async show(view, arg = '') {
+      if (!open) return false;
+      const key = String(view || '').toLowerCase();
       touch();
+      if (key === 'enrol') {
+        const list = await api('/api/v2/activities').then(d => d.items || []).catch(() => []);
+        const q = String(arg || '').toLowerCase();
+        const a = list.find(x => JSON.stringify(x).toLowerCase().includes(q)) || list.find(x => x.places_left);
+        if (!a) return false;
+        enrolForm(a);
+        return true;
+      }
+      if (key === 'assisted') {
+        assisted(String(arg || '').toLowerCase() === 'return' ? 'return' : 'lend');
+        return true;
+      }
+      const fn = VIEWS[key];
+      if (!fn) return false;
       await fn();
       return true;
     }

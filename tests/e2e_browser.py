@@ -261,7 +261,7 @@ try:
         v.route("**/api/v2/ai/live-token", lambda r: r.fulfill(json={"token": "server-token", "model": "gemini-3.8-live"}))
         v.goto("http://127.0.0.1:8000/"); v.click("#controlBtn")
         v.wait_for_function("window.g && window.g.replies.length && window.g.sent.includes('audio') && window.g.sent.includes('video') && window.g.sent.includes('text')", timeout=8000)
-        check("voice session: model, blocking tools, audio+video", v.evaluate("g.key==='server-token' && g.model==='gemini-3.8-live' && g.version==='v1alpha' && g.tools.length===15 && g.tools.every(t=>t.behavior==='BLOCKING')"))
+        check("voice session: model, blocking tools, audio+video", v.evaluate("g.key==='server-token' && g.model==='gemini-3.8-live' && g.version==='v1alpha' && g.tools.length===16 && g.tools.every(t=>t.behavior==='BLOCKING')"))
         check("raw session codes hidden from visitors", v.evaluate("localStorage.getItem('slr1_diag')!=='1'")); v.evaluate("localStorage.setItem('slr1_diag','1')")
         v.click("#modeKioskBtn"); v.wait_for_function("document.querySelector('#kiosk').dataset.state==='listening'")
         v.wait_for_function("getComputedStyle(document.querySelector('.k-hearing')).visibility==='visible'")
@@ -277,7 +277,8 @@ try:
             "setTimeout(()=>p.callbacks.onmessage({toolCall:{functionCalls:[{id:'1',name:'openTab',args:{tab:'map'}}]}}),300);"
             "setTimeout(()=>p.callbacks.onmessage({toolCall:{functionCalls:[{id:'2',name:'openRobotScreen',args:{view:'quiz'}}]}}),600);"
             "setTimeout(()=>p.callbacks.onmessage({toolCall:{functionCalls:[{id:'3',name:'setSilentMode',args:{enabled:true}}]}}),900);"
-            "setTimeout(()=>p.callbacks.onmessage({toolCall:{functionCalls:[{id:'4',name:'closeRobotScreen',args:{}}]}}),1200);")
+            "setTimeout(()=>p.callbacks.onmessage({toolCall:{functionCalls:[{id:'4',name:'closeRobotScreen',args:{}}]}}),1200);"
+            "setTimeout(()=>p.callbacks.onmessage({toolCall:{functionCalls:[{id:'5',name:'uiAction',args:{action:'search',value:'sciences'}}]}}),1500);")
         u = b.new_page(); u.on("pageerror", lambda e: errors.append(str(e)))
         u.route("**/esm.sh/**", lambda r: r.fulfill(body=fake_ui, content_type="text/javascript", headers={"Access-Control-Allow-Origin": "*"}))
         u.route("**/api/v2/ai/live-token", lambda r: r.fulfill(json={"token": "server-token", "model": "gemini-3.8-live"}))
@@ -290,8 +291,9 @@ try:
                        "document.querySelector('#kiosk .k-silentb').getAttribute('aria-pressed')==='true'"))
         check("admin tab stays forbidden to Gemini",
             u.evaluate("window.slr1UI.tab('admin')===false && !document.querySelector('#tabs button[data-tab=admin]').classList.contains('active')"))
-        u.wait_for_function("window.g && window.g.replies.length>=4", timeout=8000)
+        u.wait_for_function("window.g && window.g.replies.length>=5", timeout=8000)
         check("closeRobotScreen returns to the main page", u.locator("#kiosk.open").count() == 0)
+        check("uiAction searches the catalogue", "Initiation aux sciences" in u.inner_text("#catalogResults"))
         u.click("#controlBtn"); u.wait_for_timeout(300)
         check("voice starts in Arabic only", v.evaluate("g.sys.includes('UNIQUEMENT en arabe') && g.text[0].includes('arabe uniquement')"))
         v.click("#controlBtn"); v.wait_for_timeout(300); v.select_option("#voiceLang", "fr"); v.wait_for_timeout(500)

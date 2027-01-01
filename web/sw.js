@@ -1,4 +1,4 @@
-const CACHE = 'ouanzar-slr1-v5';
+const CACHE = 'ouanzar-slr1-v6';
 const ASSETS = ['./', './index.html', './app.css', './kiosk.css', './zellige.css', './zellige.png',
   './app.js', './extra.js', './community.js', './fx.js', './about.js', './kiosk.js', './enrich.js', './video.js', './saida-hero.svg',
   './manifest.json', './icons/icon-192.png', './icons/icon-512.png'];

@@ -173,4 +173,5 @@
   serverHero.onload = () => { window.slr1HeroSrc = 'video-hero.jpg'; render(); };
   serverHero.src = 'video-hero.jpg';
   addEventListener('slr1lang', () => { render(); if (playing) say(S[i]); });
+  window.slr1Video = { toggle, jump, get playing() { return playing; }, get index() { return i; }, get count() { return S.length; } };
 })();
